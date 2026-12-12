@@ -69,7 +69,8 @@
 
 - Project URL: `https://yahxscvtyvndghbvuugc.supabase.co`
 - 공개 키(publishable): `sb_publishable_...` — `index.html` 안의 `SUPABASE_KEY`
-- 테이블: `public.places` (`id`, `name`, `area`, `category`, `cats`, `address`, `lat`, `lng`, `maps_url`, `pick_note`, `star`, `memo`, `created_at`, `updated_at`)
+- 테이블: `public.places` (`id`, `name`, `area`, `category`, `cats`, `address`, `lat`, `lng`, `maps_url`, `pick_note`, `signature_menu`, `star`, `memo`, `created_at`, `updated_at`)
+- `signature_menu`(추천 메뉴)는 2026-12-13에 더한 선택 칸입니다. 카드의 한줄 소개와 주소 사이에 `PICK` 표와 함께 한 줄로 뜨고, 비어 있으면 아무것도 보이지 않습니다. 화면의 **맛집 추가·수정** 폼에서 채우면 되고, SQL(`supabase_add_signature_menu.sql`)을 아직 돌리기 전에 저장하면 메뉴만 빼고 저장한 뒤 그 사실을 알려 줍니다.
 - 읽기: RLS로 공개 `SELECT`만 열려 있습니다.
 - 쓰기: 아래 3개 함수(`SECURITY DEFINER`)만. 셋 다 `p_pin`이 DB 안 `private_config`의 편집 비밀번호와 같아야 실행됩니다.
 
@@ -128,7 +129,8 @@
   "lat": 35.2648241,
   "lng": 129.2211752,
   "mapsUrl": "https://map.naver.com/p/search/...",
-  "pickNote": "한 줄 소개 (영업시간·휴무일 메모)"
+  "pickNote": "한 줄 소개 (영업시간·휴무일 메모)",
+  "signatureMenu": "추천 메뉴 (선택, 예: 군만두, 물만두)"
 }
 ```
 
