@@ -321,6 +321,21 @@
     line-height: 1.28;
     letter-spacing: -0.02em;
   }
+  .sel-note {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .sel-note:empty { display: none; }
+  .map-selected.flash { animation: selFlash 0.7s ease-out; }
+  @keyframes selFlash {
+    from { background: var(--accent-soft); }
+    to { background: transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map-selected.flash { animation: none; }
+  }
   .sel-addr {
     margin: 2px 0 0;
     font-size: 12.5px;
@@ -756,42 +771,34 @@
     box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
   }
 
-  .map-card {
+  /* 선택한 핀 위 이름표: 지도를 가리지 않고 어느 핀인지 알려 줍니다 */
+  .kk-pin { position: relative; }
+  .kk-pin-label {
     position: absolute;
-    left: 10px; right: 10px; top: 10px;
-    z-index: 460;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    max-width: 160px;
+    padding: 4px 9px;
+    border-radius: 999px;
     background: var(--paper);
     color: var(--ink);
-    box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.45);
-    animation: mapCardIn 0.16s ease-out;
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    display: none;
   }
-  .map-card[hidden] { display: none; }
-  @keyframes mapCardIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: none; }
-  }
-  .map-card .pp-kicker { color: var(--pin, var(--accent)); }
-  .map-card .pp-links { margin-top: 2px; }
-  .map-card-close {
-    position: absolute;
-    top: 5px; right: 5px;
-    width: 28px; height: 28px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .map-card-close:hover { background: var(--surface-2); }
-  @media (max-height: 700px) {
-    .map-card { padding: 10px 12px; }
-    .map-card .pp-note { display: none; }
-  }
+  .kk-pin.sel .kk-pin-label { display: block; }
+  .pick-tip { font-weight: 800; font-size: 12px; }
+
 
   /* ── 토스트 / 안내창 ─────────────────────── */
   .toast {
@@ -892,25 +899,12 @@
           <button type="button" class="tool-btn" id="btn-fit" aria-label="전체 보기">전체 보기</button>
         </div>
 
-        <!-- 지도 위 카드 (카카오맵에서 핀을 누르면 뜹니다) -->
-        <div class="map-card" id="map-card" role="region" aria-label="선택한 곳 정보" hidden>
-          <button type="button" class="map-card-close" id="map-card-close" aria-label="정보 닫기">✕</button>
-          <p class="pp-kicker" id="mc-kicker"></p>
-          <h3 class="pp-name" id="mc-name"></h3>
-          <p class="pp-note" id="mc-note"></p>
-          <p class="pp-addr" id="mc-addr"></p>
-          <div class="pp-links">
-            <a class="pp-link primary" id="mc-maps" href="#" target="_blank" rel="noopener">지도 열기</a>
-            <a class="pp-link" id="mc-naver" href="#" target="_blank" rel="noopener">네이버</a>
-            <a class="pp-link" id="mc-kakao" href="#" target="_blank" rel="noopener">카카오</a>
-            <a class="pp-link" id="mc-google" href="#" target="_blank" rel="noopener">구글</a>
-          </div>
-        </div>
       </div>
 
       <div class="map-selected" id="map-selected">
         <span class="sel-kicker" id="sel-badge">기장·일광 · 빵집</span>
         <h2 class="sel-name" id="sel-name">베이커리와이</h2>
+        <p class="sel-note" id="sel-note"></p>
         <p class="sel-addr" id="sel-addr">부산 기장군 일광읍 해빛3로 109</p>
         <div class="sel-actions">
           <a class="btn btn-primary" id="sel-google" href="#" target="_blank" rel="noopener">지도 열기</a>
@@ -1384,11 +1378,6 @@
 
     try { map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.TOPRIGHT); } catch (e) { /* 컨트롤 없이도 지도는 쓸 수 있습니다 */ }
 
-    /* 지도 빈 곳을 누르면 카드만 닫습니다 (핀은 clickable:true라 지도 클릭으로 전달되지 않습니다) */
-    try {
-      kakao.maps.event.addListener(map, 'click', function () { closeMapCard(); });
-    } catch (e) {}
-
     window.addEventListener('resize', debounce(function () {
       if (!state.kkMap || !state.kkMap.relayout) return;
       try { state.kkMap.relayout(); } catch (e) {}
@@ -1409,6 +1398,10 @@
     btn.setAttribute('data-id', place.id);
     btn.setAttribute('aria-label', place.name);
     btn.innerHTML = pinSvg(catColor(place));
+    var label = document.createElement('span');
+    label.className = 'kk-pin-label';
+    label.textContent = place.name;
+    btn.appendChild(label);
     btn.addEventListener('click', function (e) {
       if (e && e.stopPropagation) e.stopPropagation();
       selectPlace(place.id, { from: 'map' });
@@ -1447,6 +1440,9 @@
     for (var i = 0; i < pins.length; i++) {
       pins[i].classList.toggle('sel', pins[i].getAttribute('data-id') === state.selectedId);
     }
+    Object.keys(state.kkMarkers || {}).forEach(function (id) {
+      try { state.kkMarkers[id].setZIndex(id === state.selectedId ? 5 : 3); } catch (e) {}
+    });
   }
 
   function kkFitVisible() {
@@ -1461,44 +1457,25 @@
     }
     var bounds = new kakao.maps.LatLngBounds();
     list.forEach(function (p) { bounds.extend(new kakao.maps.LatLng(p.lat, p.lng)); });
-    var top = 44;
-    if (els.mapCard && !els.mapCard.hidden) top = Math.round(els.mapCard.offsetHeight) + 22;
     try {
-      map.setBounds(bounds, top, 36, 46, 36);
+      map.setBounds(bounds, 44, 36, 46, 36);
     } catch (e) {
       try { map.setBounds(bounds); } catch (e2) {}
     }
   }
 
-  /* 카드가 지도 위쪽을 가리므로, 먼저 그 자리로 옴긴 뒤 핀이 화면 중앙보다 조금 아래에
-     오도록(카드 아래로) 시점을 살짝 내립니다. */
   function kkCenterOn(place) {
     var map = state.kkMap;
     if (!map) return;
     var home = new kakao.maps.LatLng(place.lat, place.lng);
-    try { map.setCenter(home); } catch (e) { return; }
-
-    var shift = 0;
-    var proj = null;
-    var frame = document.getElementById('map');
     try {
-      if (els.mapCard && !els.mapCard.hidden) shift = Math.round(els.mapCard.offsetHeight * 0.55 + 12);
-      proj = map.getProjection ? map.getProjection() : null;
-    } catch (e) { shift = 0; }
-    if (!shift || !frame || !proj || typeof proj.coordsFromContainerPoint !== 'function') return;
-
-    try {
-      var spot = proj.coordsFromContainerPoint(new kakao.maps.Point(frame.clientWidth / 2, frame.clientHeight / 2 - shift));
-      var target = (spot && typeof spot.toLatLng === 'function') ? spot.toLatLng() : spot;
-      if (!target) return;
-      if (typeof map.panTo === 'function') map.panTo(target);
-      else map.setCenter(target);
-    } catch (e) { /* 투영 객체가 없는 버전이면 중앙 정렬만 */ }
+      if (typeof map.panTo === 'function') map.panTo(home);
+      else map.setCenter(home);
+    } catch (e) {}
   }
 
   function kkSelect(place) {
     if (!state.kkMap) return;
-    openMapCard(place);
     var level = 4;
     var cur = state.kkMap.getLevel ? state.kkMap.getLevel() : 0;
     if (cur && cur < level) level = cur;   /* 이미 더 확대해 둔 상태면 그대로 */
@@ -1607,47 +1584,6 @@
     state.map.flyTo([lat, lng], 15, { duration: 0.8 });
   }
 
-  /* ── 3-E. 지도 위 카드 (카카오맵) ─────────── */
-  function openMapCard(place) {
-    if (!els.mapCard) return;
-    els.mapCard.style.setProperty('--pin', catColor(place));
-    els.mcKicker.textContent = place.area + ' · ' + place.category;
-    els.mcName.textContent = place.name;
-    els.mcNote.textContent = place.pickNote || '';
-    els.mcNote.hidden = !place.pickNote;
-    els.mcAddr.textContent = place.address;
-    els.mcMaps.setAttribute('href', place.mapsUrl);
-    els.mcNaver.setAttribute('href', naverUrl(place));
-    els.mcKakao.setAttribute('href', kakaoUrl(place));
-    els.mcGoogle.setAttribute('href', googleUrl(place));
-    els.mapCard.hidden = false;
-  }
-
-  function closeMapCard() {
-    if (els.mapCard) els.mapCard.hidden = true;
-  }
-
-  function syncMapCard() {
-    if (state.engine !== 'kakao' || !els.mapCard || els.mapCard.hidden) return;
-    var place = findPlace(state.selectedId);
-    if (place) openMapCard(place);
-    else closeMapCard();
-  }
-
-  function popupHtml(place) {
-    return '<div class="pp" style="--pin:' + catColor(place) + '">'
-      + '<p class="pp-kicker">' + esc(place.area) + ' · ' + esc(place.category) + '</p>'
-      + '<h3 class="pp-name">' + esc(place.name) + '</h3>'
-      + '<p class="pp-note">' + esc(place.pickNote) + '</p>'
-      + '<p class="pp-addr">' + esc(place.address) + '</p>'
-      + '<div class="pp-links">'
-      + '<a class="pp-link primary" href="' + esc(place.mapsUrl) + '" target="_blank" rel="noopener">지도 열기</a>'
-      + '<a class="pp-link" href="' + esc(naverUrl(place)) + '" target="_blank" rel="noopener">네이버</a>'
-      + '<a class="pp-link" href="' + esc(kakaoUrl(place)) + '" target="_blank" rel="noopener">카카오</a>'
-      + '<a class="pp-link" href="' + esc(googleUrl(place)) + '" target="_blank" rel="noopener">구글</a>'
-      + '</div></div>';
-  }
-
   function renderMarkers(fit) {
     if (state.engine === 'kakao') { kkRenderMarkers(fit); return; }
     lfRenderMarkers(fit);
@@ -1673,12 +1609,10 @@
         alt: place.name,
         riseOnHover: true
       });
-      marker.bindPopup(popupHtml(place), {
-        maxWidth: 280,
-        minWidth: 236,
-        autoPanPaddingTopLeft: [18, 22],
-        autoPanPaddingBottomRight: [18, 22],
-        className: 'pick-popup'
+      marker.bindTooltip(place.name, {
+        direction: 'top',
+        offset: [0, -34],
+        className: 'pick-tip'
       });
       marker.on('click', function () { selectPlace(place.id, { from: 'map' }); });
       marker.addTo(state.layer);
@@ -1714,10 +1648,14 @@
   function lfSyncSelection() {
     var nodes = document.querySelectorAll('.pick-marker');
     for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove('sel');
+    Object.keys(state.markers).forEach(function (id) {
+      try { state.markers[id].closeTooltip(); } catch (e) {}
+    });
     var marker = state.markers[state.selectedId];
     if (marker && marker.getElement) {
       var el = marker.getElement();
       if (el) el.classList.add('sel');
+      try { marker.openTooltip(); } catch (e) {}
     }
   }
 
@@ -1728,28 +1666,20 @@
     state.selectedId = id;
     renderSelected();
     syncMarkerSelection();
-    highlightCard(id, opts.from === 'map');
+    /* 폰에서는 핀을 눌러도 목록으로 끌려 내려가지 않게, 나란히 보이는 넓은 화면에서만 카드로 스크롤합니다 */
+    highlightCard(id, opts.from === 'map' && window.innerWidth >= 900);
+    if (opts.from === 'map') {
+      els.panel.classList.remove('flash');
+      void els.panel.offsetWidth;
+      els.panel.classList.add('flash');
+    }
 
     if (state.engine === 'kakao') {
       kkSelect(place);
     } else {
-      var marker = state.markers[id];
-      if (marker && state.map) {
-        if (opts.from === 'card') {
-          var zoom = state.map.getZoom();
-          /* 이동이 끝난 뒤 띄워야 팝업이 지도 밖으로 잘리지 않습니다 */
-          var opened = false;
-          var openPopup = function () {
-            if (opened || state.selectedId !== place.id) return;
-            opened = true;
-            marker.openPopup();
-          };
-          state.map.flyTo([place.lat, place.lng], zoom < 15 ? 15 : zoom, { duration: 0.7 });
-          state.map.once('moveend', function () { setTimeout(openPopup, 40); });
-          setTimeout(openPopup, 900);
-        } else if (opts.from === 'map') {
-          marker.openPopup();
-        }
+      if (state.map && opts.from === 'card') {
+        var zoom = state.map.getZoom();
+        state.map.flyTo([place.lat, place.lng], zoom < 15 ? 15 : zoom, { duration: 0.7 });
       }
     }
     if (opts.from === 'card') showMapIfOffscreen();
@@ -1771,6 +1701,7 @@
     els.panel.style.setProperty('--pin', catColor(place));
     els.selBadge.textContent = place.area + ' · ' + place.category;
     els.selName.textContent = place.name;
+    els.selNote.textContent = place.pickNote || '';
     els.selAddr.textContent = place.address;
     els.selGoogle.setAttribute('href', place.mapsUrl);
     els.selNaver.setAttribute('href', naverUrl(place));
@@ -1916,7 +1847,7 @@
     renderCards();
     renderMarkers(fit !== false);
     renderSelected();
-    syncMapCard();
+    syncMarkerSelection();
     if (!list.length) toast('선택한 조건에 맞는 픽이 없어요. 필터를 풀어 보세요.');
   }
 
@@ -2006,11 +1937,6 @@
     });
   }
 
-  function bindMapCard() {
-    var close = document.getElementById('map-card-close');
-    if (close) close.addEventListener('click', closeMapCard);
-  }
-
   /* ── 6. 시작 ───────────────────────────────────────────────── */
   function loadPlaces() {
     if (!window.fetch) return Promise.resolve(FALLBACK_PLACES);
@@ -2054,21 +1980,13 @@
       selNaver: document.getElementById('sel-naver'),
       selKakao: document.getElementById('sel-kakao'),
       selGmap: document.getElementById('sel-gmap'),
-      mapCard: document.getElementById('map-card'),
-      mcKicker: document.getElementById('mc-kicker'),
-      mcName: document.getElementById('mc-name'),
-      mcNote: document.getElementById('mc-note'),
-      mcAddr: document.getElementById('mc-addr'),
-      mcMaps: document.getElementById('mc-maps'),
-      mcNaver: document.getElementById('mc-naver'),
-      mcKakao: document.getElementById('mc-kakao'),
-      mcGoogle: document.getElementById('mc-google')
+      selNote: document.getElementById('sel-note')
     };
 
     bindFilters();
     bindTools();
     bindDialog();
-    bindMapCard();
+    els.panel.addEventListener('animationend', function () { els.panel.classList.remove('flash'); });
     initMap();
 
     loadPlaces().then(function (list) {
