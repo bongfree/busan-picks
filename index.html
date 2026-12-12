@@ -485,6 +485,7 @@
   }
   .card-hours:empty,
   .sel-hours:empty { display: none; }
+  .hours-label { color: var(--color-muted); }
   .hours-time { color: var(--color-ink-2); }
   .hours-sep { opacity: 0.55; }
   .hours-off { white-space: nowrap; }
@@ -2706,18 +2707,22 @@
     var st = openState(place);
     return st ? '<span class="open-badge ' + st.cls + '">' + st.label + '</span>' : '';
   }
-  /* 카드·선택 칸의 '08:00~21:30 · 월 휴무' 한 줄.
-     새 칸이 비어 있는 예전 줄은 한줄 소개에 이미 같은 내용이 있어 그리지 않습니다. */
+  /* 카드·선택 칸의 '영업시간 : 08:00~21:30 · 월 휴무' 한 줄.
+     새 칸이 비어 있는 예전 줄은 한줄 소개에 이미 같은 내용이 있어 그리지 않습니다.
+     시간이 없고 휴무일만 있으면 '휴무일 : 화'로 적습니다. */
   function hoursLineHtml(place) {
     var t = ownHours(place);
     var c = ownClosed(place);
     if (!t && !c) return '';
-    var out = [];
-    if (t) out.push('<span class="hours-time">' + esc(t) + '</span>');
+    var letters = c ? closedDayLetters(c) : '';
+    var today = !!letters && letters.indexOf(DAY_NAMES[new Date().getDay()]) !== -1;
+    if (!t) return '<span class="hours-label">휴무일 : </span>'
+      + '<span class="hours-off' + (today ? ' is-today' : '') + '">'
+      + esc(letters ? letters.split('').join('·') : c) + '</span>';
+    var out = ['<span class="hours-label">영업시간 : </span>'
+      + '<span class="hours-time">' + esc(t) + '</span>'];
     if (c) {
-      var letters = closedDayLetters(c);
       var label = letters ? letters.split('').join('·') + ' 휴무' : c;
-      var today = !!letters && letters.indexOf(DAY_NAMES[new Date().getDay()]) !== -1;
       out.push('<span class="hours-off' + (today ? ' is-today' : '') + '">' + esc(label) + '</span>');
     }
     return out.join('<span class="hours-sep" aria-hidden="true">·</span>');
