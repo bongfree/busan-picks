@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>부산 맛집 아카이브</title>
-<meta name="description" content="부산 맛집 아카이브 — 단골 카페, 빵집, 밥집 12곳을 지도에서 한눈에. 별점과 한줄 메모를 남겨 두세요.">
+<meta name="description" content="부산 맛집 아카이브 — 단골 카페, 빵집, 밥집 13곳을 지도에서 한눈에. 별점과 한줄 메모를 남겨 두세요.">
 
 <!-- PWA -->
 <link rel="manifest" href="./manifest.webmanifest">
@@ -865,10 +865,10 @@
   <header class="site-head">
     <div class="head-row">
       <div class="kicker">Director&rsquo;s Log &middot; Busan Archive</div>
-      <span class="count-pill" id="total-count" aria-live="polite">12곳</span>
+      <span class="count-pill" id="total-count" aria-live="polite">13곳</span>
     </div>
     <h1>부산 맛집 아카이브</h1>
-    <p class="sub">다시 찾을 부산의 맛집 <strong id="sub-count">12</strong>곳 &mdash; 핀을 눌러 지도에서 바로 확인하세요.</p>
+    <p class="sub">다시 찾을 부산의 맛집 <strong id="sub-count">13</strong>곳 &mdash; 핀을 눌러 지도에서 바로 확인하세요.</p>
     <div class="head-meta" aria-hidden="true">
       <span>Loc. Busan &middot; 35.2N 129.2E</span>
       <span>Log 2026</span>
@@ -881,7 +881,7 @@
     <section class="map-panel" aria-label="부산 맛집 지도">
       <div class="panel-bar">
         <span class="pb-left"><span class="pb-dot" aria-hidden="true"></span>Loc. Map &middot; Busan</span>
-        <span class="pb-meta" id="pb-meta">12 Spots</span>
+        <span class="pb-meta" id="pb-meta">13 Spots</span>
       </div>
       <div class="map-frame-wrap">
         <div id="map" role="application" aria-label="부산 맛집 지도"></div>
@@ -923,7 +923,7 @@
       <div class="map-legend" id="map-legend">
         <span class="legend-item" data-legend="카페"><span class="legend-dot" style="--c:var(--cafe)"></span>카페·드립 <span class="legend-num" data-legend-count="카페">7</span></span>
         <span class="legend-item" data-legend="빵·디저트"><span class="legend-dot" style="--c:var(--bakery)"></span>빵·디저트 <span class="legend-num" data-legend-count="빵·디저트">4</span></span>
-        <span class="legend-item" data-legend="밥집"><span class="legend-dot" style="--c:var(--meal)"></span>밥집·식사 <span class="legend-num" data-legend-count="밥집">2</span></span>
+        <span class="legend-item" data-legend="밥집"><span class="legend-dot" style="--c:var(--meal)"></span>밥집·식사 <span class="legend-num" data-legend-count="밥집">3</span></span>
       </div>
     </section>
 
@@ -949,7 +949,7 @@
 
       <div class="list-head">
         <span class="lh-kicker">Spot Index</span>
-        <span><strong id="list-count">12곳</strong> <span id="list-caption">지도에 모두 표시 중</span></span>
+        <span><strong id="list-count">13곳</strong> <span id="list-caption">지도에 모두 표시 중</span></span>
         <span class="hint">★ 내 별점</span>
       </div>
 
@@ -1011,6 +1011,20 @@
      읽지 못했을 때(오프라인 첫 실행, file://로 열 때) 쓰는 사본입니다.
      장소를 추가하면 두 곳을 함께 고쳐 주세요. */
   var FALLBACK_PLACES = [
+    {
+      "id": "gaehwa-oncheonjang",
+      "name": "개화",
+      "area": "금정·동래",
+      "category": "중식·만두",
+      "cats": [
+        "밥집"
+      ],
+      "address": "부산 금정구 동현로16번길 45",
+      "lat": 35.221583,
+      "lng": 129.089024,
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=35.221583,129.089024",
+      "pickNote": "온천장 수제 만두·중식 맛집 (월 휴무, 11:30~21:00)"
+    },
     {
       "id": "lazymoment-oncheoncheon",
       "name": "레이지모먼트 커피스탠드",

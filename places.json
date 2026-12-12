@@ -1,5 +1,17 @@
 [
   {
+    "id": "gaehwa-oncheonjang",
+    "name": "개화",
+    "area": "금정·동래",
+    "category": "중식·만두",
+    "cats": ["밥집"],
+    "address": "부산 금정구 동현로16번길 45",
+    "lat": 35.221583,
+    "lng": 129.089024,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=35.221583,129.089024",
+    "pickNote": "온천장 수제 만두·중식 맛집 (월 휴무, 11:30~21:00)"
+  },
+  {
     "id": "lazymoment-oncheoncheon",
     "name": "레이지모먼트 커피스탠드",
     "area": "금정·동래",
