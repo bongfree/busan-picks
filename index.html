@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>부산 나의 픽 지도</title>
+<meta name="description" content="기봉 님의 부산 아카이브 — 단골 카페, 빵집, 밥집 12곳을 지도에서 한눈에. 별점과 한줄 메모를 남겨 두세요.">
+
+<!-- PWA -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151311" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="부산 내픽">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+
+<!-- 지도: 카카오맵이 기본, 뜨지 않으면 Leaflet으로 자동 대체 -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    color-scheme: light dark;
+
+    --bg: #FAF7F2;
+    --paper: #FFFDF9;
+    --surface: #FFFFFF;
+    --surface-2: #F2ECE1;
+    --ink: #1F1A17;
+    --muted: #6E6259;
+    --line: #E7DED1;
+    --accent: #C84B31;
+    --accent-soft: #FCECE8;
+    --gold: #D9822B;
+    --cafe: #A96C33;
+    --bakery: #C84B31;
+    --meal: #2D6A4F;
+    --shadow: 0 10px 30px rgba(31, 26, 23, 0.08);
+    --shadow-sm: 0 2px 8px rgba(31, 26, 23, 0.05);
+    --radius: 16px;
+    --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --font-serif: "Nanum Myeongjo", "AppleMyungjo", "Apple SD Gothic Neo", Georgia, serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151311;
+      --paper: #1E1A17;
+      --surface: #1F1B18;
+      --surface-2: #2A2420;
+      --ink: #F5EFE6;
+      --muted: #A89B8E;
+      --line: #342D27;
+      --accent: #E8704F;
+      --accent-soft: #36201B;
+      --gold: #F0A351;
+      --cafe: #D79A5B;
+      --bakery: #E8704F;
+      --meal: #52B788;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input { font: inherit; color: inherit; }
+  a { color: var(--accent); }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* ── 머리말 ───────────────────────────────── */
+  .site-head {
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .kicker::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    background: var(--accent);
+  }
+  h1 {
+    margin: 9px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 7.4vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .sub {
+    margin: 7px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .count-pill {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* ── 배치 ─────────────────────────────────── */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 18px;
+  }
+  @media (min-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+      gap: 22px;
+      align-items: start;
+    }
+  }
+
+  /* ── 지도 패널 ────────────────────────────── */
+  .map-panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .map-frame-wrap {
+    position: relative;
+    height: clamp(230px, 44vh, 380px);
+    background: var(--surface-2);
+  }
+  #map { width: 100%; height: 100%; z-index: 1; background: var(--surface-2); }
+  .map-fallback {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  @media (min-width: 900px) {
+    .map-panel {
+      position: sticky;
+      top: 14px;
+    }
+    .map-frame-wrap { height: clamp(320px, 52vh, 540px); }
+  }
+
+  .map-tools {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 500;
+    display: flex;
+    gap: 6px;
+  }
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(31, 26, 23, 0.16);
+    cursor: pointer;
+  }
+  .tool-btn:active { transform: translateY(1px); }
+  .tool-btn[disabled] { opacity: 0.6; cursor: progress; }
+  .tool-dot {
+    width: 8px; height: 8px; border-radius: 999px;
+    background: #2F6FEB;
+    box-shadow: 0 0 0 3px rgba(47, 111, 235, 0.18);
+  }
+
+  /* 선택한 곳 */
+  .map-selected {
+    padding: 14px 16px 15px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .sel-kicker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--pin, var(--accent));
+    font-weight: 700;
+  }
+  .sel-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+  }
+  .sel-addr {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .sel-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .btn:active { transform: translateY(1px); }
+
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 10px 16px 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+  .legend-item.off { opacity: 0.35; }
+  .legend-dot {
+    width: 9px; height: 9px; border-radius: 999px;
+    background: var(--c);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+  }
+  .legend-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink);
+    opacity: 0.65;
+  }
+
+  /* ── 목록 ─────────────────────────────────── */
+  .list-panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .filters {
+    position: sticky;
+    top: 0;
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 0 9px;
+    background: var(--bg);
+    box-shadow: 0 6px 12px -10px rgba(31, 26, 23, 0.45);
+  }
+  .filter-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-strip::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  /* 다크 모드에서 OSM 타일을 어둡게 반전 */
+  @media (prefers-color-scheme: dark) {
+    .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.86) saturate(0.7); }
+    .leaflet-container { background: #10100f; }
+  }
+  .chip-cat[data-cat="카페"].active { background: var(--cafe); border-color: var(--cafe); color: #FFFFFF; }
+  .chip-cat[data-cat="빵·디저트"].active { background: var(--bakery); border-color: var(--bakery); color: #FFFFFF; }
+  .chip-cat[data-cat="밥집"].active { background: var(--meal); border-color: var(--meal); color: #FFFFFF; }
+
+  .list-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .list-head strong { color: var(--ink); font-size: 13px; }
+  .list-head .hint { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; }
+
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+
+  .place-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 15px 12px 18px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+  .place-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--pin, var(--accent));
+  }
+  .place-card.selected {
+    border-color: var(--pin, var(--accent));
+    box-shadow: 0 12px 26px -12px rgba(31, 26, 23, 0.45);
+    transform: translateY(-1px);
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .card-index {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    opacity: 0.7;
+    padding-top: 3px;
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .tag.area { color: var(--pin, var(--accent)); background: transparent; border: 1px solid var(--pin, var(--accent)); }
+  .card-reason {
+    margin: 9px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .card-addr {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 9px;
+  }
+  .mini-link {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .mini-link.primary {
+    background: var(--pin, var(--accent));
+    border-color: var(--pin, var(--accent));
+    color: #FFFFFF;
+  }
+
+  .card-footer {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .stars-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stars-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .stars { display: inline-flex; gap: 1px; }
+  .star-btn {
+    background: none;
+    border: 0;
+    padding: 1px 3px;
+    font-size: 18px;
+    line-height: 1;
+    color: rgba(110, 98, 89, 0.26);
+    cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    .star-btn { color: rgba(200, 186, 170, 0.28); }
+  }
+  .star-btn.on { color: var(--gold); }
+  .memo-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12.5px;
+  }
+  .memo-input::placeholder { color: var(--muted); opacity: 0.85; }
+  .memo-input:focus, .chip:focus-visible, .btn:focus-visible, .tool-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .empty-card {
+    padding: 22px 16px;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── 추가 안내 / 꼬리말 ───────────────────── */
+  .add-box {
+    margin-top: 2px;
+    padding: 16px;
+    border: 1.5px dashed var(--line);
+    border-radius: 14px;
+    background: var(--surface-2);
+    text-align: center;
+  }
+  .add-box p {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .site-foot {
+    margin: 6px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .site-foot a { color: var(--muted); }
+
+  /* ── 팝업 / 마커 ──────────────────────────── */
+  .leaflet-container { font-family: var(--font-sans); background: var(--surface-2); }
+  .leaflet-popup-content-wrapper {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 13px;
+    border: 1px solid var(--line);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+  }
+  .leaflet-popup-tip { background: var(--paper); border: 1px solid var(--line); }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--muted); padding: 6px 6px 0 0; }
+  .leaflet-popup-content { margin: 12px 14px; line-height: 1.45; }
+  .pp-kicker {
+    margin: 0 0 2px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .pp-name {
+    margin: 0 0 5px;
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .pp-note { margin: 0 0 4px; font-size: 12px; line-height: 1.5; color: var(--ink); }
+  .pp-addr { margin: 0 0 9px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+  .pp-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pp-link {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 6px;
+    text-align: center;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pp-link.primary { grid-column: 1 / -1; background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .leaflet-control-attribution {
+    background: rgba(255, 253, 249, 0.86) !important;
+    color: #6E6259 !important;
+    font-size: 9.5px !important;
+  }
+  .leaflet-control-attribution a { color: #6E6259 !important; }
+  @media (prefers-color-scheme: dark) {
+    .leaflet-control-attribution { background: rgba(24, 20, 18, 0.82) !important; color: #A89B8E !important; }
+    .leaflet-control-attribution a { color: #A89B8E !important; }
+  }
+  .leaflet-bar a {
+    background: var(--paper);
+    color: var(--ink);
+    border-bottom-color: var(--line);
+  }
+  .leaflet-bar a:hover { background: var(--surface-2); }
+
+  .pick-marker { background: none; border: 0; }
+  .pick-marker svg {
+    display: block;
+    transform-origin: 50% 100%;
+    transition: transform 0.16s ease;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+  }
+  .pick-marker.sel svg { transform: scale(1.16); }
+  .me-marker { background: none; border: 0; }
+  .me-dot {
+    display: block;
+    width: 18px; height: 18px;
+    border-radius: 999px;
+    background: #2F6FEB;
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 0 0 2px rgba(47, 111, 235, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ── 카카오맵 핀 / 지도 위 카드 ───────────── */
+  .kk-pin {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+  }
+  .kk-pin svg { display: block; transform-origin: 50% 100%; transition: transform 0.16s ease; }
+  .kk-pin.sel svg { transform: scale(1.16); }
+  .kk-pin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+  .kk-me {
+    display: block;
+    width: 18px; height: 18px;
+    border-radius: 999px;
+    background: #2F6FEB;
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 0 0 2px rgba(47, 111, 235, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .map-card {
+    position: absolute;
+    left: 10px; right: 10px; top: 10px;
+    z-index: 460;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
+    animation: mapCardIn 0.16s ease-out;
+  }
+  .map-card[hidden] { display: none; }
+  @keyframes mapCardIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .map-card .pp-kicker { color: var(--pin, var(--accent)); }
+  .map-card .pp-links { margin-top: 2px; }
+  .map-card-close {
+    position: absolute;
+    top: 5px; right: 5px;
+    width: 28px; height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .map-card-close:hover { background: var(--surface-2); }
+  @media (max-height: 700px) {
+    .map-card { padding: 10px 12px; }
+    .map-card .pp-note { display: none; }
+  }
+
+  /* ── 토스트 / 안내창 ─────────────────────── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 14px);
+    z-index: 1200;
+    max-width: calc(100vw - 40px);
+    padding: 10px 15px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  dialog.sheet {
+    width: min(560px, calc(100vw - 28px));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  dialog.sheet::backdrop { background: rgba(20, 16, 13, 0.55); }
+  .sheet-body { padding: 18px 18px calc(16px + env(safe-area-inset-bottom)); }
+  .sheet-body h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    font-size: 19px;
+  }
+  .sheet-body p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+  .sheet-body ol { margin: 0 0 12px; padding-left: 18px; font-size: 12.5px; line-height: 1.85; color: var(--muted); }
+  .sheet-body code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+  pre.template {
+    margin: 0 0 12px;
+    padding: 12px;
+    max-height: 230px;
+    overflow: auto;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--ink);
+    white-space: pre;
+  }
+  .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-head">
+    <div class="head-row">
+      <div class="kicker">Gibong&rsquo;s Busan Archive</div>
+      <span class="count-pill" id="total-count" aria-live="polite">12곳</span>
+    </div>
+    <h1>부산 나의 픽 지도</h1>
+    <p class="sub">다시 찾을 부산의 맛집 <strong id="sub-count">12</strong>곳 &mdash; 핀을 눌러 지도에서 바로 확인하세요.</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- 지도 -->
+    <section class="map-panel" aria-label="나의 픽 지도">
+      <div class="map-frame-wrap">
+        <div id="map" role="application" aria-label="부산 나의 픽 지도"></div>
+        <div class="map-tools">
+          <button type="button" class="tool-btn" id="btn-locate" aria-label="내 위치 보기">
+            <span class="tool-dot" aria-hidden="true"></span>내 위치
+          </button>
+          <button type="button" class="tool-btn" id="btn-fit" aria-label="전체 보기">전체 보기</button>
+        </div>
+
+        <!-- 지도 위 카드 (카카오맵에서 핀을 누르면 뜹니다) -->
+        <div class="map-card" id="map-card" role="region" aria-label="선택한 곳 정보" hidden>
+          <button type="button" class="map-card-close" id="map-card-close" aria-label="정보 닫기">✕</button>
+          <p class="pp-kicker" id="mc-kicker"></p>
+          <h3 class="pp-name" id="mc-name"></h3>
+          <p class="pp-note" id="mc-note"></p>
+          <p class="pp-addr" id="mc-addr"></p>
+          <div class="pp-links">
+            <a class="pp-link primary" id="mc-maps" href="#" target="_blank" rel="noopener">지도 열기</a>
+            <a class="pp-link" id="mc-naver" href="#" target="_blank" rel="noopener">네이버</a>
+            <a class="pp-link" id="mc-kakao" href="#" target="_blank" rel="noopener">카카오</a>
+            <a class="pp-link" id="mc-google" href="#" target="_blank" rel="noopener">구글</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-selected" id="map-selected">
+        <span class="sel-kicker" id="sel-badge">기장·일광 · 빵집</span>
+        <h2 class="sel-name" id="sel-name">베이커리와이</h2>
+        <p class="sel-addr" id="sel-addr">부산 기장군 일광읍 해빛3로 109</p>
+        <div class="sel-actions">
+          <a class="btn btn-primary" id="sel-google" href="#" target="_blank" rel="noopener">지도 열기</a>
+          <a class="btn" id="sel-naver" href="#" target="_blank" rel="noopener">네이버</a>
+          <a class="btn" id="sel-kakao" href="#" target="_blank" rel="noopener">카카오</a>
+          <a class="btn" id="sel-gmap" href="#" target="_blank" rel="noopener">구글</a>
+        </div>
+      </div>
+
+      <div class="map-legend" id="map-legend">
+        <span class="legend-item" data-legend="카페"><span class="legend-dot" style="--c:var(--cafe)"></span>카페·드립 <span class="legend-num" data-legend-count="카페">7</span></span>
+        <span class="legend-item" data-legend="빵·디저트"><span class="legend-dot" style="--c:var(--bakery)"></span>빵·디저트 <span class="legend-num" data-legend-count="빵·디저트">4</span></span>
+        <span class="legend-item" data-legend="밥집"><span class="legend-dot" style="--c:var(--meal)"></span>밥집·식사 <span class="legend-num" data-legend-count="밥집">2</span></span>
+      </div>
+    </section>
+
+    <!-- 목록 -->
+    <section class="list-panel" aria-label="나의 픽 목록">
+
+      <div class="filters">
+        <div class="filter-strip" id="filter-strip" role="group" aria-label="지역 필터">
+          <button type="button" class="chip active" data-area="all">지역 전체</button>
+          <button type="button" class="chip" data-area="기장·일광">기장·일광</button>
+          <button type="button" class="chip" data-area="정관">정관</button>
+          <button type="button" class="chip" data-area="금정·동래">금정·동래</button>
+          <button type="button" class="chip" data-area="해운대·수영">해운대·수영</button>
+          <button type="button" class="chip" data-area="기타 부산">기타 부산</button>
+        </div>
+        <div class="filter-strip" id="cat-strip" role="group" aria-label="종류 필터">
+          <button type="button" class="chip chip-cat active" data-cat="all">종류 전체</button>
+          <button type="button" class="chip chip-cat" data-cat="카페">☕ 카페·드립</button>
+          <button type="button" class="chip chip-cat" data-cat="빵·디저트">🥐 빵·디저트</button>
+          <button type="button" class="chip chip-cat" data-cat="밥집">🍽️ 밥집·식사</button>
+        </div>
+      </div>
+
+      <div class="list-head">
+        <span><strong id="list-count">12곳</strong> <span id="list-caption">지도에 모두 표시 중</span></span>
+        <span class="hint">★ = 내 별점</span>
+      </div>
+
+      <div class="cards" id="cards"></div>
+
+      <div class="add-box">
+        <p>다녀와서 좋았던 곳, 찜해 둔 가게를 <code>places.json</code>에 한 줄 추가하면<br>이 지도에 바로 핀이 꽂힙니다.</p>
+        <button type="button" class="btn btn-primary" id="btn-add">＋ 새 픽 추가하는 법</button>
+      </div>
+
+      <p class="site-foot">
+        지도 &copy; Kakao · 지도 엔진 카카오맵 (대체 지도 &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자 · Leaflet).<br>
+        별점과 한줄 메모는 이 기기의 브라우저에만 저장됩니다(서버 전송 없음).
+      </p>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="sheet" id="add-dialog">
+  <div class="sheet-body">
+    <h2>새 픽 추가하는 법</h2>
+    <p>이 앱은 <code>places.json</code> 한 파일이 목록의 원본입니다. 아래 항목을 복사해 배열 끝에 붙이고 값만 바꾸면 지도·목록·필터가 한 번에 갱신됩니다.</p>
+    <ol>
+      <li>GitHub에서 저장소의 <code>places.json</code> 열기 &rarr; 연필 아이콘</li>
+      <li>마지막 <code>}</code> 뒤에 <code>,</code>를 찍고 아래 항목 붙여넣기</li>
+      <li><code>id</code>는 겹치지 않는 영문 이름으로, <code>cats</code>는 <code>카페</code> · <code>빵·디저트</code> · <code>밥집</code> 중에서</li>
+      <li>위도·경도는 구글 지도에서 그 자리를 길게 눌러 나오는 숫자를 그대로</li>
+    </ol>
+    <pre class="template" id="template-code">{
+  "id": "my-new-place",
+  "name": "가게 이름",
+  "area": "기장·일광",
+  "category": "카페·핸드드립",
+  "cats": ["카페"],
+  "address": "부산 기장군 일광읍 ...",
+  "lat": 35.2648241,
+  "lng": 129.2211752,
+  "mapsUrl": "https://map.naver.com/p/search/...",
+  "pickNote": "한 줄 소개 (영업시간·휴무일 메모)"
+}</pre>
+    <p style="font-size:11.5px;">인터넷이 끊긴 채 처음 열 때도 목록이 보이도록 <code>index.html</code>의 <code>FALLBACK_PLACES</code>에도 같은 항목을 넣어 두면 좋습니다.</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="btn-copy-template">템플릿 복사</button>
+      <button type="button" class="btn btn-primary" id="btn-close-dialog">닫기</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=394a64bc5c9b29ccf4ca5bfb2d31abec&amp;autoload=false"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ── 1. 데이터 ───────────────────────────────────────────────
+     원본은 places.json 입니다. 아래 FALLBACK_PLACES는 places.json을
+     읽지 못했을 때(오프라인 첫 실행, file://로 열 때) 쓰는 사본입니다.
+     장소를 추가하면 두 곳을 함께 고쳐 주세요. */
+  var FALLBACK_PLACES = [
+    {
+      "id": "bakery-y-ilgwang",
+      "name": "베이커리와이",
+      "area": "기장·일광",
+      "category": "빵집",
+      "cats": [
+        "빵·디저트"
+      ],
+      "address": "부산 기장군 일광읍 해빛3로 109",
+      "lat": 35.2648241,
+      "lng": 129.2211752,
+      "mapsUrl": "https://maps.google.com/?cid=16565978186191919801&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "pickNote": "기봉 님 집 앞 단골 빵집"
+    },
+    {
+      "id": "chilamsagye-gijang",
+      "name": "칠암사계",
+      "area": "기장·일광",
+      "category": "베이커리 카페",
+      "cats": [
+        "카페",
+        "빵·디저트"
+      ],
+      "address": "부산 기장군 일광읍 칠암1길 7-10",
+      "lat": 35.2999281,
+      "lng": 129.2594596,
+      "mapsUrl": "https://maps.google.com/?cid=8193912510155289735&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "pickNote": "기장 칠암 오션뷰 베이커리 카페 (10:00~21:00)"
+    },
+    {
+      "id": "sum-of-sets-jeonggwan",
+      "name": "썸오브셋 커피",
+      "area": "정관",
+      "category": "카페·핸드드립",
+      "cats": [
+        "카페"
+      ],
+      "address": "부산 기장군 정관읍 정관로 595 1층 119호",
+      "lat": 35.3208162,
+      "lng": 129.1792815,
+      "mapsUrl": "http://place.map.kakao.com/360153510",
+      "pickNote": "프릳츠 원두 필터커피 (핸드드립) 픽"
+    },
+    {
+      "id": "sonson-jeonggwan",
+      "name": "손손도너츠 (손손도나쓰)",
+      "area": "정관",
+      "category": "디저트·도넛",
+      "cats": [
+        "빵·디저트"
+      ],
+      "address": "부산 기장군 정관읍 정관4로 42-1 101호",
+      "lat": 35.3263792,
+      "lng": 129.1714364,
+      "mapsUrl": "https://maps.google.com/?cid=213024221652170376&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "pickNote": "정관 도넛 맛집 (목요일 휴무, 10:00~19:00)"
+    },
+    {
+      "id": "momos-oncheon",
+      "name": "모모스커피 본점 (온천장)",
+      "area": "금정·동래",
+      "category": "스페셜티 카페",
+      "cats": [
+        "카페"
+      ],
+      "address": "부산 금정구 오시게로 20",
+      "lat": 35.2193108,
+      "lng": 129.0864105,
+      "mapsUrl": "https://maps.google.com/?cid=12579926768512734967&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "pickNote": "모모스커피 온천장 본점 (07:30~18:00)"
+    },
+    {
+      "id": "kospeer-pnu",
+      "name": "코스피어",
+      "area": "금정·동래",
+      "category": "스페셜티 카페",
+      "cats": [
+        "카페"
+      ],
+      "address": "부산 금정구 장전온천천로79번길 4",
+      "lat": 35.232147,
+      "lng": 129.0885658,
+      "mapsUrl": "http://place.map.kakao.com/1922626970",
+      "pickNote": "부산대 블루리본 드립커피 맛집"
+    },
+    {
+      "id": "lazymoment-oncheoncheon",
+      "name": "레이지모먼트 커피스탠드",
+      "area": "금정·동래",
+      "category": "스페셜티 카페",
+      "cats": [
+        "카페"
+      ],
+      "address": "부산 동래구 온천천로285번길 19",
+      "lat": 35.1961642,
+      "lng": 129.0857392,
+      "mapsUrl": "http://place.map.kakao.com/963219463",
+      "pickNote": "온천천 스페셜티 커피스탠드"
+    },
+    {
+      "id": "kurumi-myeongnyun",
+      "name": "쿠루미제과",
+      "area": "금정·동래",
+      "category": "디저트·빵집",
+      "cats": [
+        "빵·디저트"
+      ],
+      "address": "부산 동래구 온천천로 71-1",
+      "lat": 35.2128198,
+      "lng": 129.0804033,
+      "mapsUrl": "https://maps.google.com/?cid=14387000533853928392&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "pickNote": "명륜 온천천 디저트·과자점 (화요일 휴무)"
+    },
+    {
+      "id": "joa-dongnae",
+      "name": "좋아중식당",
+      "area": "금정·동래",
+      "category": "중식",
+      "cats": [
+        "밥집"
+      ],
+      "address": "부산 동래구 명륜로129번가길 12",
+      "lat": 35.205801,
+      "lng": 129.0810318,
+      "mapsUrl": "http://place.map.kakao.com/367429498",
+      "pickNote": "동래역 인근 중식당 픽"
+    },
+    {
+      "id": "surim-geumgang",
+      "name": "수림식당 본점",
+      "area": "금정·동래",
+      "category": "중식·면",
+      "cats": [
+        "밥집"
+      ],
+      "address": "부산 금정구 금샘로 7",
+      "lat": 35.2266604,
+      "lng": 129.0777626,
+      "mapsUrl": "https://maps.google.com/?cid=8607500309825117942&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "pickNote": "금강공원 인근 탄탄면·동파육 본점 (11:00~20:00)"
+    },
+    {
+      "id": "momos-yeongdo",
+      "name": "모모스 로스터리 & 커피바 (영도)",
+      "area": "기타 부산",
+      "category": "스페셜티 카페",
+      "cats": [
+        "카페"
+      ],
+      "address": "부산 영도구 봉래나루로 160",
+      "lat": 35.0961199,
+      "lng": 129.042549,
+      "mapsUrl": "https://maps.google.com/?cid=13737939393746394024&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "pickNote": "영도 물양장 로스터리 & 커피바 (08:00~18:00)"
+    },
+    {
+      "id": "momos-marinecity",
+      "name": "모모스 마린시티점",
+      "area": "해운대·수영",
+      "category": "스페셜티 카페",
+      "cats": [
+        "카페"
+      ],
+      "address": "부산 해운대구 마린시티1로 91 101동 1층 101호",
+      "lat": 35.1544957,
+      "lng": 129.1443344,
+      "mapsUrl": "https://maps.google.com/?cid=3985984005231788003&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "pickNote": "해운대 마린시티점 (07:00~18:00)"
+    }
+  ];
+
+  var CAT_COLORS = { '카페': '#A96C33', '빵·디저트': '#C84B31', '밥집': '#2D6A4F' };
+  var CAT_DARK   = { '카페': '#D79A5B', '빵·디저트': '#E8704F', '밥집': '#52B788' };
+  var DEFAULT_COLOR = '#8A7E74';
+
+  /* 카카오 JavaScript 키: 394a64bc5c9b29ccf4ca5bfb2d31abec
+     (아래 <script src="...dapi.kakao.com/v2/maps/sdk.js?appkey=..."> 의 값과 같습니다.)
+     카카오디벨로퍼스에 웹 도메인 https://bongfree.github.io 를 등록해야 지도가 뜨고,
+     안 되어 있으면 Leaflet으로 자동 대체됩니다. */
+
+  /* OpenStreetMap 표준 타일 (카카오맵을 못 쓸 때 쓰는 대체 지도). 다크 모드는 CSS 필터로 어둡게. */
+  var TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  var TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자';
+
+  var state = {
+    places: FALLBACK_PLACES,
+    area: 'all',
+    cat: 'all',
+    selectedId: null,
+    engine: null,      /* 'kakao' | 'leaflet' */
+    map: null,         /* Leaflet 지도 (대체) */
+    tile: null,
+    layer: null,
+    meLayer: null,
+    markers: {},
+    kkMap: null,       /* 카카오 지도 (기본) */
+    kkMarkers: {},
+    kkMe: []
+  };
+
+  var els = {};
+
+  /* ── 2. 도우미 ─────────────────────────────────────────────── */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storeSet(key, value) {
+    try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
+  }
+  function starKey(id) { return 'pick_star_' + id; }
+  function memoKey(id) { return 'pick_memo_' + id; }
+  function getRating(id) {
+    var v = parseInt(storeGet(starKey(id)) || '0', 10);
+    return (v >= 1 && v <= 5) ? v : 0;
+  }
+  function isDark() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function catColor(place) {
+    var map = isDark() ? CAT_DARK : CAT_COLORS;
+    return map[(place.cats && place.cats[0]) || ''] || (isDark() ? '#C2B5A6' : DEFAULT_COLOR);
+  }
+  function primaryCat(place) {
+    return (place.cats && place.cats[0]) || '';
+  }
+  function naverUrl(place) {
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(place.name + ' ' + place.address);
+  }
+  function kakaoUrl(place) {
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(place.name);
+  }
+  function googleUrl(place) {
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.lat + ',' + place.lng);
+  }
+  function findPlace(id) {
+    for (var i = 0; i < state.places.length; i++) {
+      if (state.places[i].id === id) return state.places[i];
+    }
+    return null;
+  }
+  function filteredPlaces() {
+    return state.places.filter(function (p) {
+      var okArea = state.area === 'all' || p.area === state.area;
+      var okCat = state.cat === 'all' || (p.cats && p.cats.indexOf(state.cat) !== -1);
+      return okArea && okCat;
+    });
+  }
+  var toastTimer;
+  function toast(message) {
+    var t = els.toast;
+    if (!t) return;
+    t.textContent = message;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3400);
+  }
+  function debounce(fn, ms) {
+    var timer;
+    return function () {
+      clearTimeout(timer);
+      timer = setTimeout(fn, ms);
+    };
+  }
+
+  /* ── 3. 지도 ───────────────────────────────────────────────── */
+  function pinSvg(color) {
+    return '<svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true" focusable="false">'
+      + '<path d="M15 1.6c-7.4 0-13.4 5.9-13.4 13.2 0 9.6 11.8 20.6 13 21.8a.55.55 0 0 0 .8 0c1.2-1.2 13-12.2 13-21.8C28.4 7.5 22.4 1.6 15 1.6z" '
+      + 'fill="' + color + '" stroke="#FFFDF9" stroke-width="2.6" stroke-linejoin="round"/>'
+      + '<circle cx="15" cy="14.4" r="4.5" fill="#FFFDF9" opacity="0.94"/></svg>';
+  }
+
+  function addTiles() {
+    if (!state.map) return;
+    if (state.tile) {
+      state.map.removeLayer(state.tile);
+      state.tile = null;
+    }
+    state.tile = L.tileLayer(TILE_URL, {
+      maxZoom: 19,
+      minZoom: 9,
+      attribution: TILE_ATTR
+    }).addTo(state.map);
+  }
+
+  /* ── 3-A. 지도 엔진 고르기 (카카오맵 먼저, 안 되면 Leaflet) ──── */
+  function initMap() {
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      createLeafletMap('카카오 지도를 불러오지 못해 기본 지도로 보여 드려요.');
+    }, 3000);
+
+    function useKakao() {
+      if (settled) return;
+      clearTimeout(timer);
+      settled = true;
+      try {
+        createKakaoMap();
+      } catch (err) {
+        if (window.console && console.info) console.info('[부산 내픽] 카카오맵을 쓰지 못해 Leaflet으로 넘어갑니다:', err && err.message);
+        state.kkMap = null;
+        createLeafletMap();
+      }
+    }
+
+    if (!window.kakao || !window.kakao.maps) {
+      clearTimeout(timer);
+      settled = true;
+      createLeafletMap();
+      return;
+    }
+    if (typeof window.kakao.maps.load === 'function') {
+      try {
+        window.kakao.maps.load(useKakao);
+      } catch (err) {
+        if (!settled) { settled = true; clearTimeout(timer); createLeafletMap(); }
+      }
+    } else {
+      useKakao();
+    }
+  }
+
+  function afterMapReady() {
+    if (!state.selectedId && state.places.length) state.selectedId = state.places[0].id;
+    renderMarkers(true);
+    renderSelected();
+  }
+
+  function hasMap() {
+    return state.engine === 'kakao' ? !!state.kkMap : !!state.map;
+  }
+
+  /* ── 3-B. 카카오맵 ───────────────────────── */
+  function createKakaoMap() {
+    var el = document.getElementById('map');
+    if (!window.kakao || !kakao.maps || typeof kakao.maps.Map !== 'function') throw new Error('kakao.maps.Map 없음');
+
+    el.innerHTML = '';
+    var map = new kakao.maps.Map(el, {
+      center: new kakao.maps.LatLng(35.205, 129.1),
+      level: 8,
+      draggable: true,
+      scrollwheel: true
+    });
+
+    state.engine = 'kakao';
+    state.kkMap = map;
+    state.kkMarkers = {};
+    state.kkMe = [];
+
+    try { map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.TOPRIGHT); } catch (e) { /* 컨트롤 없이도 지도는 쓸 수 있습니다 */ }
+
+    /* 지도 빈 곳을 누르면 카드만 닫습니다 (핀은 clickable:true라 지도 클릭으로 전달되지 않습니다) */
+    try {
+      kakao.maps.event.addListener(map, 'click', function () { closeMapCard(); });
+    } catch (e) {}
+
+    window.addEventListener('resize', debounce(function () {
+      if (!state.kkMap || !state.kkMap.relayout) return;
+      try { state.kkMap.relayout(); } catch (e) {}
+    }, 200));
+
+    /* 폭 계산이 늦게 끝나는 경우를 위해 한 번 더 */
+    setTimeout(function () { try { map.relayout(); } catch (e) {} }, 300);
+
+    afterMapReady();
+  }
+
+  /* 카카오 커스텀 오버레이는 클릭을 지도 쪽에서 막을 수 있어,
+     핀을 HTML 문자열이 아니라 직접 만든 버튼 요소로 올리고 리스너를 붙입니다. */
+  function kkPinNode(place) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'kk-pin' + (place.id === state.selectedId ? ' sel' : '');
+    btn.setAttribute('data-id', place.id);
+    btn.setAttribute('aria-label', place.name);
+    btn.innerHTML = pinSvg(catColor(place));
+    btn.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      selectPlace(place.id, { from: 'map' });
+    });
+    return btn;
+  }
+
+  function kkRenderMarkers(fit) {
+    if (!state.kkMap) return;
+    Object.keys(state.kkMarkers).forEach(function (id) {
+      try { state.kkMarkers[id].setMap(null); } catch (e) {}
+    });
+    state.kkMarkers = {};
+
+    filteredPlaces().forEach(function (place) {
+      var overlay = new kakao.maps.CustomOverlay({
+        position: new kakao.maps.LatLng(place.lat, place.lng),
+        content: kkPinNode(place),
+        xAnchor: 0.5,
+        yAnchor: 1,
+        zIndex: 3,
+        clickable: true
+      });
+      overlay.setMap(state.kkMap);
+      state.kkMarkers[place.id] = overlay;
+    });
+
+    kkSyncSelection();
+    if (fit) kkFitVisible();
+  }
+
+  function kkSyncSelection() {
+    var box = document.getElementById('map');
+    if (!box) return;
+    var pins = box.querySelectorAll('.kk-pin');
+    for (var i = 0; i < pins.length; i++) {
+      pins[i].classList.toggle('sel', pins[i].getAttribute('data-id') === state.selectedId);
+    }
+  }
+
+  function kkFitVisible() {
+    var map = state.kkMap;
+    if (!map) return;
+    var list = filteredPlaces();
+    if (!list.length) return;
+    if (list.length === 1) {
+      try { map.setLevel(4); } catch (e) {}
+      kkCenterOn(list[0]);
+      return;
+    }
+    var bounds = new kakao.maps.LatLngBounds();
+    list.forEach(function (p) { bounds.extend(new kakao.maps.LatLng(p.lat, p.lng)); });
+    var top = 44;
+    if (els.mapCard && !els.mapCard.hidden) top = Math.round(els.mapCard.offsetHeight) + 22;
+    try {
+      map.setBounds(bounds, top, 36, 46, 36);
+    } catch (e) {
+      try { map.setBounds(bounds); } catch (e2) {}
+    }
+  }
+
+  /* 카드가 지도 위쪽을 가리므로, 먼저 그 자리로 옴긴 뒤 핀이 화면 중앙보다 조금 아래에
+     오도록(카드 아래로) 시점을 살짝 내립니다. */
+  function kkCenterOn(place) {
+    var map = state.kkMap;
+    if (!map) return;
+    var home = new kakao.maps.LatLng(place.lat, place.lng);
+    try { map.setCenter(home); } catch (e) { return; }
+
+    var shift = 0;
+    var proj = null;
+    var frame = document.getElementById('map');
+    try {
+      if (els.mapCard && !els.mapCard.hidden) shift = Math.round(els.mapCard.offsetHeight * 0.55 + 12);
+      proj = map.getProjection ? map.getProjection() : null;
+    } catch (e) { shift = 0; }
+    if (!shift || !frame || !proj || typeof proj.coordsFromContainerPoint !== 'function') return;
+
+    try {
+      var spot = proj.coordsFromContainerPoint(new kakao.maps.Point(frame.clientWidth / 2, frame.clientHeight / 2 - shift));
+      var target = (spot && typeof spot.toLatLng === 'function') ? spot.toLatLng() : spot;
+      if (!target) return;
+      if (typeof map.panTo === 'function') map.panTo(target);
+      else map.setCenter(target);
+    } catch (e) { /* 투영 객체가 없는 버전이면 중앙 정렬만 */ }
+  }
+
+  function kkSelect(place) {
+    if (!state.kkMap) return;
+    openMapCard(place);
+    var level = 4;
+    var cur = state.kkMap.getLevel ? state.kkMap.getLevel() : 0;
+    if (cur && cur < level) level = cur;   /* 이미 더 확대해 둔 상태면 그대로 */
+    try {
+      if (state.kkMap.getLevel && state.kkMap.getLevel() !== level) state.kkMap.setLevel(level);
+    } catch (e) {}
+    kkCenterOn(place);
+  }
+
+  /* ── 3-C. Leaflet (대체 지도) ─────────────── */
+  function createLeafletMap(reason) {
+    if (state.map) return;
+    var el = document.getElementById('map');
+    if (!window.L) {
+      el.innerHTML = '<div class="map-fallback">지도를 불러오지 못했어요.<br>인터넷 연결을 확인한 뒤 새로고침해 주세요.<br>아래 목록과 지도 앱 링크는 그대로 쓸 수 있습니다.</div>';
+      if (reason) toast(reason);
+      return;
+    }
+    el.innerHTML = '';
+    var map = L.map(el, {
+      zoomControl: false,
+      scrollWheelZoom: true,
+      worldCopyJump: true,
+      tap: true
+    });
+    state.engine = 'leaflet';
+    state.map = map;
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    addTiles();
+    map.setView([35.21, 129.14], 11);
+    state.layer = L.layerGroup().addTo(map);
+
+    window.addEventListener('resize', debounce(function () { map.invalidateSize(); }, 160));
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(debounce(function () { map.invalidateSize(); }, 120)).observe(el); } catch (e) {}
+    }
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    if (mq) {
+      var onSchemeLf = function () { renderMarkers(false); };
+      if (mq.addEventListener) mq.addEventListener('change', onSchemeLf);
+      else if (mq.addListener) mq.addListener(onSchemeLf);
+    }
+
+    if (reason) toast(reason);
+    afterMapReady();
+  }
+
+  /* ── 3-D. 내 위치 ─────────────────────────── */
+  function showMeKakao(lat, lng, acc) {
+    var map = state.kkMap;
+    if (!map) return;
+    clearMeKakao();
+    var pos = new kakao.maps.LatLng(lat, lng);
+    try {
+      var circle = new kakao.maps.Circle({
+        center: pos,
+        radius: acc,
+        strokeWeight: 1,
+        strokeColor: '#2F6FEB',
+        strokeOpacity: 0.35,
+        strokeStyle: 'solid',
+        fillColor: '#2F6FEB',
+        fillOpacity: 0.08
+      });
+      circle.setMap(map);
+      state.kkMe.push(circle);
+    } catch (e) { /* 정확도 원은 없어도 점은 찍습니다 */ }
+    var dot = new kakao.maps.CustomOverlay({
+      position: pos,
+      content: '<span class="kk-me"></span>',
+      xAnchor: 0.5,
+      yAnchor: 0.5,
+      zIndex: 6,
+      clickable: false
+    });
+    dot.setMap(map);
+    state.kkMe.push(dot);
+    try { map.setLevel(4); } catch (e) {}
+    try {
+      if (typeof map.panTo === 'function') map.panTo(pos);
+      else map.setCenter(pos);
+    } catch (e) {}
+  }
+
+  function clearMeKakao() {
+    (state.kkMe || []).forEach(function (layer) {
+      try { layer.setMap(null); } catch (e) {}
+    });
+    state.kkMe = [];
+  }
+
+  function showMeLeaflet(lat, lng, acc) {
+    if (!state.map || !window.L) return;
+    if (state.meLayer) state.map.removeLayer(state.meLayer);
+    state.meLayer = L.layerGroup([
+      L.circle([lat, lng], {
+        radius: acc, color: '#2F6FEB', weight: 1, opacity: 0.35,
+        fillColor: '#2F6FEB', fillOpacity: 0.1
+      }),
+      L.marker([lat, lng], {
+        icon: L.divIcon({ className: 'me-marker', html: '<span class="me-dot"></span>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+        interactive: false,
+        keyboard: false
+      })
+    ]).addTo(state.map);
+    state.map.flyTo([lat, lng], 15, { duration: 0.8 });
+  }
+
+  /* ── 3-E. 지도 위 카드 (카카오맵) ─────────── */
+  function openMapCard(place) {
+    if (!els.mapCard) return;
+    els.mapCard.style.setProperty('--pin', catColor(place));
+    els.mcKicker.textContent = place.area + ' · ' + place.category;
+    els.mcName.textContent = place.name;
+    els.mcNote.textContent = place.pickNote || '';
+    els.mcNote.hidden = !place.pickNote;
+    els.mcAddr.textContent = place.address;
+    els.mcMaps.setAttribute('href', place.mapsUrl);
+    els.mcNaver.setAttribute('href', naverUrl(place));
+    els.mcKakao.setAttribute('href', kakaoUrl(place));
+    els.mcGoogle.setAttribute('href', googleUrl(place));
+    els.mapCard.hidden = false;
+  }
+
+  function closeMapCard() {
+    if (els.mapCard) els.mapCard.hidden = true;
+  }
+
+  function syncMapCard() {
+    if (state.engine !== 'kakao' || !els.mapCard || els.mapCard.hidden) return;
+    var place = findPlace(state.selectedId);
+    if (place) openMapCard(place);
+    else closeMapCard();
+  }
+
+  function popupHtml(place) {
+    return '<div class="pp">'
+      + '<p class="pp-kicker">' + esc(place.area) + ' · ' + esc(place.category) + '</p>'
+      + '<h3 class="pp-name">' + esc(place.name) + '</h3>'
+      + '<p class="pp-note">' + esc(place.pickNote) + '</p>'
+      + '<p class="pp-addr">' + esc(place.address) + '</p>'
+      + '<div class="pp-links">'
+      + '<a class="pp-link primary" href="' + esc(place.mapsUrl) + '" target="_blank" rel="noopener">지도 열기</a>'
+      + '<a class="pp-link" href="' + esc(naverUrl(place)) + '" target="_blank" rel="noopener">네이버</a>'
+      + '<a class="pp-link" href="' + esc(kakaoUrl(place)) + '" target="_blank" rel="noopener">카카오</a>'
+      + '<a class="pp-link" href="' + esc(googleUrl(place)) + '" target="_blank" rel="noopener">구글</a>'
+      + '</div></div>';
+  }
+
+  function renderMarkers(fit) {
+    if (state.engine === 'kakao') { kkRenderMarkers(fit); return; }
+    lfRenderMarkers(fit);
+  }
+
+  function lfRenderMarkers(fit) {
+    if (!state.map) return;
+    state.layer.clearLayers();
+    state.markers = {};
+    var visible = filteredPlaces();
+
+    visible.forEach(function (place) {
+      var icon = L.divIcon({
+        className: 'pick-marker',
+        html: pinSvg(catColor(place)),
+        iconSize: [30, 38],
+        iconAnchor: [15, 38],
+        popupAnchor: [0, -33]
+      });
+      var marker = L.marker([place.lat, place.lng], {
+        icon: icon,
+        title: place.name,
+        alt: place.name,
+        riseOnHover: true
+      });
+      marker.bindPopup(popupHtml(place), {
+        maxWidth: 280,
+        minWidth: 236,
+        autoPanPaddingTopLeft: [18, 22],
+        autoPanPaddingBottomRight: [18, 22],
+        className: 'pick-popup'
+      });
+      marker.on('click', function () { selectPlace(place.id, { from: 'map' }); });
+      marker.addTo(state.layer);
+      state.markers[place.id] = marker;
+    });
+
+    lfSyncSelection();
+    if (fit) lfFitVisible();
+  }
+
+  function fitVisible() {
+    if (state.engine === 'kakao') { kkFitVisible(); return; }
+    lfFitVisible();
+  }
+
+  function lfFitVisible() {
+    if (!state.map) return;
+    var list = filteredPlaces();
+    if (!list.length) return;
+    if (list.length === 1) {
+      state.map.flyTo([list[0].lat, list[0].lng], 15, { duration: 0.6 });
+      return;
+    }
+    var bounds = L.latLngBounds(list.map(function (p) { return [p.lat, p.lng]; }));
+    state.map.fitBounds(bounds, { padding: [38, 38], maxZoom: 15, animate: true, duration: 0.6 });
+  }
+
+  function syncMarkerSelection() {
+    if (state.engine === 'kakao') { kkSyncSelection(); return; }
+    lfSyncSelection();
+  }
+
+  function lfSyncSelection() {
+    var nodes = document.querySelectorAll('.pick-marker');
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove('sel');
+    var marker = state.markers[state.selectedId];
+    if (marker && marker.getElement) {
+      var el = marker.getElement();
+      if (el) el.classList.add('sel');
+    }
+  }
+
+  function selectPlace(id, opts) {
+    opts = opts || {};
+    var place = findPlace(id);
+    if (!place) return;
+    state.selectedId = id;
+    renderSelected();
+    syncMarkerSelection();
+    highlightCard(id, opts.from === 'map');
+
+    if (state.engine === 'kakao') {
+      kkSelect(place);
+    } else {
+      var marker = state.markers[id];
+      if (marker && state.map) {
+        if (opts.from === 'card') {
+          var zoom = state.map.getZoom();
+          /* 이동이 끝난 뒤 띄워야 팝업이 지도 밖으로 잘리지 않습니다 */
+          var opened = false;
+          var openPopup = function () {
+            if (opened || state.selectedId !== place.id) return;
+            opened = true;
+            marker.openPopup();
+          };
+          state.map.flyTo([place.lat, place.lng], zoom < 15 ? 15 : zoom, { duration: 0.7 });
+          state.map.once('moveend', function () { setTimeout(openPopup, 40); });
+          setTimeout(openPopup, 900);
+        } else if (opts.from === 'map') {
+          marker.openPopup();
+        }
+      }
+    }
+    if (opts.from === 'card') showMapIfOffscreen();
+  }
+
+  function showMapIfOffscreen() {
+    if (window.innerWidth >= 900) return;
+    var box = document.getElementById('map').getBoundingClientRect();
+    var vh = window.innerHeight;
+    if (box.bottom < 80 || box.top > vh - 80) {
+      try { document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      catch (e) { document.getElementById('map').scrollIntoView(); }
+    }
+  }
+
+  function renderSelected() {
+    var place = findPlace(state.selectedId) || state.places[0];
+    if (!place) return;
+    els.panel.style.setProperty('--pin', catColor(place));
+    els.selBadge.textContent = place.area + ' · ' + place.category;
+    els.selName.textContent = place.name;
+    els.selAddr.textContent = place.address;
+    els.selGoogle.setAttribute('href', place.mapsUrl);
+    els.selNaver.setAttribute('href', naverUrl(place));
+    els.selKakao.setAttribute('href', kakaoUrl(place));
+    els.selGmap.setAttribute('href', googleUrl(place));
+  }
+
+  /* ── 4. 목록 · 카드 ────────────────────────────────────────── */
+  function updateCount(filtered) {
+    var total = state.places.length;
+    var n = filtered.length;
+    var label = (n === total) ? (total + '곳') : (n + ' / ' + total + '곳');
+    els.totalCount.textContent = label;
+    els.listCount.textContent = label;
+    els.subCount.textContent = String(total);
+    els.listCaption.textContent = (n === total)
+      ? '지도에 모두 표시 중'
+      : (n === 0 ? '조건에 맞는 픽이 없어요' : '지도·목록에 함께 표시 중');
+
+    ['카페', '빵·디저트', '밥집'].forEach(function (cat) {
+      var count = filtered.filter(function (p) { return p.cats && p.cats.indexOf(cat) !== -1; }).length;
+      var numEl = document.querySelector('[data-legend-count="' + cat + '"]');
+      var itemEl = document.querySelector('[data-legend="' + cat + '"]');
+      if (numEl) numEl.textContent = String(count);
+      if (itemEl) itemEl.classList.toggle('off', count === 0);
+    });
+  }
+
+  function buildCard(place, index) {
+    var color = catColor(place);
+    var card = document.createElement('article');
+    card.className = 'place-card' + (place.id === state.selectedId ? ' selected' : '');
+    card.dataset.id = place.id;
+    card.style.setProperty('--pin', color);
+
+    var rating = getRating(place.id);
+    var memo = storeGet(memoKey(place.id)) || '';
+    var stars = '';
+    for (var n = 1; n <= 5; n++) {
+      stars += '<button type="button" class="star-btn' + (n <= rating ? ' on' : '') + '" data-star="' + n
+        + '" aria-label="' + n + '점' + (n === rating ? ', 다시 누르면 지움' : '') + '">★</button>';
+    }
+
+    card.innerHTML =
+        '<div class="card-head">'
+      +   '<div>'
+      +     '<h3 class="card-name">' + esc(place.name) + '</h3>'
+      +     '<div class="card-tags">'
+      +       '<span class="tag area">' + esc(place.area) + '</span>'
+      +       '<span class="tag">' + esc(place.category) + '</span>'
+      +     '</div>'
+      +   '</div>'
+      +   '<span class="card-index">' + (index < 10 ? '0' + index : String(index)) + '</span>'
+      + '</div>'
+      + '<p class="card-reason">' + esc(place.pickNote) + '</p>'
+      + '<p class="card-addr">' + esc(place.address) + '</p>'
+      + '<div class="card-links">'
+      +   '<a class="mini-link primary" href="' + esc(place.mapsUrl) + '" target="_blank" rel="noopener">지도 열기</a>'
+      +   '<a class="mini-link" href="' + esc(naverUrl(place)) + '" target="_blank" rel="noopener">네이버</a>'
+      +   '<a class="mini-link" href="' + esc(kakaoUrl(place)) + '" target="_blank" rel="noopener">카카오</a>'
+      + '</div>'
+      + '<div class="card-footer">'
+      +   '<div class="stars-row">'
+      +     '<span class="stars-label">내 별점</span>'
+      +     '<div class="stars" role="group" aria-label="' + esc(place.name) + ' 내 별점">' + stars + '</div>'
+      +   '</div>'
+      +   '<input class="memo-input" type="text" maxlength="80" placeholder="한줄 메모 (예: 소금빵 맛집, 주차 편함)" '
+      +     'aria-label="' + esc(place.name) + ' 한줄 메모" value="' + esc(memo) + '">'
+      + '</div>';
+
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('a, button, input, .memo-input')) return;
+      selectPlace(place.id, { from: 'card' });
+    });
+
+    var starButtons = card.querySelectorAll('.star-btn');
+    Array.prototype.forEach.call(starButtons, function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var val = parseInt(btn.getAttribute('data-star'), 10);
+        var current = getRating(place.id);
+        var next = (val === current) ? 0 : val;
+        storeSet(starKey(place.id), String(next));
+        Array.prototype.forEach.call(starButtons, function (b) {
+          b.classList.toggle('on', parseInt(b.getAttribute('data-star'), 10) <= next);
+        });
+      });
+    });
+
+    var input = card.querySelector('.memo-input');
+    var saveMemo = function () {
+      if (!storeSet(memoKey(place.id), input.value)) toast('메모를 저장하지 못했어요 (저장 공간이 막혀 있음)');
+    };
+    input.addEventListener('input', saveMemo);
+    input.addEventListener('click', function (e) { e.stopPropagation(); });
+    input.addEventListener('focus', function (e) { e.stopPropagation(); });
+
+    return card;
+  }
+
+  function renderCards() {
+    var list = filteredPlaces();
+    var frag = document.createDocumentFragment();
+
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-card';
+      empty.innerHTML = '선택한 조건에 맞는 내 픽이 아직 없어요.<br>다녀오신 곳을 알려주시면 지도에 핀을 꽂아 드릴게요.';
+      frag.appendChild(empty);
+    } else {
+      list.forEach(function (place) {
+        frag.appendChild(buildCard(place, state.places.indexOf(place) + 1));
+      });
+    }
+    els.cards.innerHTML = '';
+    els.cards.appendChild(frag);
+    updateCount(list);
+  }
+
+  function highlightCard(id, shouldScroll) {
+    var cards = els.cards.querySelectorAll('.place-card');
+    var target = null;
+    Array.prototype.forEach.call(cards, function (card) {
+      var on = card.dataset.id === id;
+      card.classList.toggle('selected', on);
+      if (on) target = card;
+    });
+    if (target && shouldScroll) {
+      try { target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { target.scrollIntoView(); }
+    }
+  }
+
+  /* ── 5. 필터 · 컨트롤 ──────────────────────────────────────── */
+  function applyFilters(fit) {
+    var list = filteredPlaces();
+    var stillVisible = false;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === state.selectedId) { stillVisible = true; break; }
+    }
+    if (!stillVisible && list.length) state.selectedId = list[0].id;
+
+    renderCards();
+    renderMarkers(fit !== false);
+    renderSelected();
+    syncMapCard();
+    if (!list.length) toast('선택한 조건에 맞는 픽이 없어요. 필터를 풀어 보세요.');
+  }
+
+  function bindFilters() {
+    document.getElementById('filter-strip').addEventListener('click', function (e) {
+      var chip = e.target.closest ? e.target.closest('.chip') : null;
+      if (!chip) return;
+      state.area = chip.getAttribute('data-area');
+      var all = document.querySelectorAll('#filter-strip .chip');
+      Array.prototype.forEach.call(all, function (c) { c.classList.toggle('active', c === chip); });
+      applyFilters(true);
+    });
+
+    document.getElementById('cat-strip').addEventListener('click', function (e) {
+      var chip = e.target.closest ? e.target.closest('.chip') : null;
+      if (!chip) return;
+      state.cat = chip.getAttribute('data-cat');
+      var all = document.querySelectorAll('#cat-strip .chip');
+      Array.prototype.forEach.call(all, function (c) { c.classList.toggle('active', c === chip); });
+      applyFilters(true);
+    });
+  }
+
+  function bindTools() {
+    document.getElementById('btn-fit').addEventListener('click', function () {
+      if (!hasMap()) { toast('지도를 불러오지 못했어요.'); return; }
+      if (!filteredPlaces().length) { toast('먼저 필터를 풀어 주세요.'); return; }
+      fitVisible();
+    });
+
+    document.getElementById('btn-locate').addEventListener('click', function () {
+      var btn = document.getElementById('btn-locate');
+      if (!hasMap()) { toast('지도를 불러오지 못해 내 위치를 표시할 수 없어요.'); return; }
+      if (!navigator.geolocation) { toast('이 브라우저는 위치 기능을 지원하지 않아요.'); return; }
+      if (!window.isSecureContext) { toast('내 위치는 https 주소에서만 열 수 있어요 (GitHub Pages 주소로 열어 주세요).'); return; }
+
+      var label = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = '찾는 중…';
+
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        btn.disabled = false;
+        btn.innerHTML = label;
+        var lat = pos.coords.latitude;
+        var lng = pos.coords.longitude;
+        var acc = pos.coords.accuracy || 80;
+
+        if (state.engine === 'kakao') showMeKakao(lat, lng, acc);
+        else showMeLeaflet(lat, lng, acc);
+        toast('현재 위치를 지도에 표시했어요.');
+      }, function (err) {
+        btn.disabled = false;
+        btn.innerHTML = label;
+        if (err && err.code === 1) {
+          toast('위치 권한이 꺼져 있어요. 브라우저 설정에서 이 사이트의 위치를 허용해 주세요.');
+        } else {
+          toast('위치를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        }
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    });
+  }
+
+  function bindDialog() {
+    var dialog = document.getElementById('add-dialog');
+    var openBtn = document.getElementById('btn-add');
+    var closeBtn = document.getElementById('btn-close-dialog');
+    var copyBtn = document.getElementById('btn-copy-template');
+
+    openBtn.addEventListener('click', function () {
+      if (dialog.showModal) dialog.showModal();
+      else toast('GitHub의 places.json 파일에 항목을 추가해 주세요.');
+    });
+    closeBtn.addEventListener('click', function () { if (dialog.close) dialog.close(); });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog && dialog.close) dialog.close(); });
+
+    copyBtn.addEventListener('click', function () {
+      var code = document.getElementById('template-code').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          toast('템플릿을 복사했어요. places.json에 붙여 넣으세요.');
+        }, function () {
+          toast('복사가 막혀 있어요. 템플릿을 길게 눌러 복사해 주세요.');
+        });
+      } else {
+        toast('템플릿을 길게 눌러 복사해 주세요.');
+      }
+    });
+  }
+
+  function bindMapCard() {
+    var close = document.getElementById('map-card-close');
+    if (close) close.addEventListener('click', closeMapCard);
+  }
+
+  /* ── 6. 시작 ───────────────────────────────────────────────── */
+  function loadPlaces() {
+    if (!window.fetch) return Promise.resolve(FALLBACK_PLACES);
+    return fetch('./places.json', { cache: 'no-cache' }).then(function (res) {
+      if (!res.ok) throw new Error('places.json ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var list = Array.isArray(data) ? data : (data && data.places);
+      if (!list || !list.length) throw new Error('places.json 비어 있음');
+      return list.filter(function (p) {
+        return p && p.id && p.name && typeof p.lat === 'number' && typeof p.lng === 'number';
+      });
+    }).catch(function (err) {
+      if (window.console && console.info) console.info('[부산 내픽] places.json을 읽지 못해 내장 목록을 씁니다:', err && err.message);
+      return FALLBACK_PLACES;
+    });
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* 등록 실패는 조용히 넘어감 */ });
+    });
+  }
+
+  function init() {
+    els = {
+      totalCount: document.getElementById('total-count'),
+      subCount: document.getElementById('sub-count'),
+      listCount: document.getElementById('list-count'),
+      listCaption: document.getElementById('list-caption'),
+      cards: document.getElementById('cards'),
+      toast: document.getElementById('toast'),
+      panel: document.getElementById('map-selected'),
+      selBadge: document.getElementById('sel-badge'),
+      selName: document.getElementById('sel-name'),
+      selAddr: document.getElementById('sel-addr'),
+      selGoogle: document.getElementById('sel-google'),
+      selNaver: document.getElementById('sel-naver'),
+      selKakao: document.getElementById('sel-kakao'),
+      selGmap: document.getElementById('sel-gmap'),
+      mapCard: document.getElementById('map-card'),
+      mcKicker: document.getElementById('mc-kicker'),
+      mcName: document.getElementById('mc-name'),
+      mcNote: document.getElementById('mc-note'),
+      mcAddr: document.getElementById('mc-addr'),
+      mcMaps: document.getElementById('mc-maps'),
+      mcNaver: document.getElementById('mc-naver'),
+      mcKakao: document.getElementById('mc-kakao'),
+      mcGoogle: document.getElementById('mc-google')
+    };
+
+    bindFilters();
+    bindTools();
+    bindDialog();
+    bindMapCard();
+    initMap();
+
+    loadPlaces().then(function (list) {
+      state.places = list;
+      if (!state.selectedId) state.selectedId = list[0] ? list[0].id : null;
+      renderCards();
+      renderMarkers(true);
+      renderSelected();
+    });
+
+    registerServiceWorker();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
