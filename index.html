@@ -263,7 +263,7 @@
   .sel-kicker .sw { display: inline-flex; align-items: center; gap: var(--space-xs); }
   .sel-note { margin-top: var(--space-2xs); font-size: var(--text-md); color: var(--color-ink); }
   .sel-note:empty { display: none; }
-  .sel-addr { font-size: var(--text-sm); color: var(--color-muted); }
+  .sel-addr { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
   .sel-menu {
     display: flex;
     align-items: baseline;
@@ -498,11 +498,11 @@
     color: var(--color-ink);
   }
   .card-addr {
-    margin-top: var(--space-3xs);
+    margin-top: var(--space-2xs);
     font-size: var(--text-sm);
     color: var(--color-muted);
   }
-  /* 에디터 픽 메뉴: 한줄 소개와 주소 사이, 수첩 한 줄에 얹는 작은 표 */
+  /* 에디터 픽 메뉴: 영업시간·주소 아래, 수첩 한 줄에 얹는 작은 표 */
   .card-menu {
     display: flex;
     align-items: baseline;
@@ -963,8 +963,8 @@
         <p class="sel-kicker" id="sel-badge"><span>기장군</span><span>빵집</span></p>
         <p class="sel-note" id="sel-note"></p>
         <p class="sel-hours" id="sel-hours"></p>
-        <p class="sel-menu" id="sel-menu"></p>
         <p class="sel-addr" id="sel-addr">부산 기장군 일광읍 해빛3로 109</p>
+        <p class="sel-menu" id="sel-menu"></p>
         <div class="sel-actions">
           <a class="btn btn-primary" id="sel-google" href="#" target="_blank" rel="noopener">지도 열기</a>
           <a class="btn" id="sel-naver" href="#" target="_blank" rel="noopener">네이버</a>
@@ -2780,8 +2780,8 @@
       + '</div>'
       + '<p class="card-reason">' + esc(place.pickNote) + '</p>'
       + '<p class="card-hours">' + hoursLineHtml(place) + '</p>'
-      + menuRowHtml(place, 'card-menu')
       + '<p class="card-addr">' + esc(place.address) + '</p>'
+      + menuRowHtml(place, 'card-menu')
       + '<div class="card-links">'
       +   '<a class="mini-link primary" href="' + esc(place.mapsUrl) + '" target="_blank" rel="noopener">지도 열기</a>'
       +   '<a class="mini-link" href="' + esc(naverUrl(place)) + '" target="_blank" rel="noopener">네이버</a>'
