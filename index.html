@@ -471,6 +471,25 @@
   .open-badge.is-closed { color: var(--color-error); background: var(--color-error-soft); }
   .open-badge.is-later { color: var(--color-muted); background: var(--color-paper); }
 
+  /* 영업시간·휴무일 한 줄: 한줄 소개 아래 수첩 여백에 조용히 얹습니다 */
+  .card-hours,
+  .sel-hours {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2xs);
+    margin-top: var(--space-2xs);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .card-hours:empty,
+  .sel-hours:empty { display: none; }
+  .hours-time { color: var(--color-ink-2); }
+  .hours-sep { opacity: 0.55; }
+  .hours-off { white-space: nowrap; }
+  .hours-off.is-today { color: var(--color-error); font-weight: 600; }
+
   .card-reason {
     margin-top: var(--space-xs);
     font-size: var(--text-md);
@@ -942,6 +961,7 @@
         <h2 class="sel-name" id="sel-name">베이커리와이</h2>
         <p class="sel-kicker" id="sel-badge"><span>기장군</span><span>빵집</span></p>
         <p class="sel-note" id="sel-note"></p>
+        <p class="sel-hours" id="sel-hours"></p>
         <p class="sel-menu" id="sel-menu"></p>
         <p class="sel-addr" id="sel-addr">부산 기장군 일광읍 해빛3로 109</p>
         <div class="sel-actions">
@@ -1099,8 +1119,19 @@
       </div>
       <div class="field">
         <label for="f-note">한줄 소개</label>
-        <textarea id="f-note" maxlength="120" placeholder="예: 소금빵 맛집, 주차 편함 (영업시간·휴무일)"></textarea>
+        <textarea id="f-note" maxlength="120" placeholder="예: 소금빵 맛집, 주차 편함"></textarea>
       </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-hours">영업시간 <span>(선택)</span></label>
+          <input id="f-hours" type="text" maxlength="40" placeholder="예: 08:00~21:30" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-closed">휴무일 <span>(선택)</span></label>
+          <input id="f-closed" type="text" maxlength="40" placeholder="예: 월" autocomplete="off">
+        </div>
+      </div>
+      <p class="form-note">영업시간은 <b>08:00~21:30</b> 처럼, 휴무일은 <b>월</b> 또는 <b>일, 월</b> 처럼 적습니다. 그러면 카드 오른쪽 위에 <b>영업 중·오늘 휴무</b> 배지가 뜹니다. 쉬지 않는 가게는 <b>연중무휴</b>라고 적어 주세요.</p>
       <div class="field">
         <label for="f-menu">추천 메뉴 <span>(선택 · 쉼표로 나열)</span></label>
         <input id="f-menu" type="text" maxlength="80" placeholder="예: 군만두, 물만두" autocomplete="off">
@@ -1377,7 +1408,8 @@
     kkMap: null,       /* 카카오 지도 (기본) */
     kkMarkers: {},
     kkMe: [],
-    menuSqlMissing: false  /* SQL(추천 메뉴 열)을 안 돌렸을 때 한 번만 알리려고 둔다 */
+    menuSqlMissing: false,  /* SQL(추천 메뉴 열)을 안 돌렸을 때 한 번만 알리려고 둔다 */
+    hoursSqlMissing: false  /* SQL(영업시간·휴무일 열)을 안 돌렸을 때 */
   };
 
   var els = {};
@@ -1514,6 +1546,8 @@
     var maps = row.maps_url != null ? row.maps_url : row.mapsUrl;
     var note = row.pick_note != null ? row.pick_note : row.pickNote;
     var menu = row.signature_menu != null ? row.signature_menu : row.signatureMenu;
+    var hours = row.hours;
+    var closed = row.closed_days != null ? row.closed_days : row.closedDays;
     var updated = row.updated_at != null ? row.updated_at : row.updatedAt;
     var place = {
       id: String(row.id || ''),
@@ -1527,6 +1561,8 @@
       mapsUrl: String(maps || ''),
       pickNote: String(note || ''),
       signatureMenu: String(menu || '').trim(),
+      hours: String(hours || '').trim(),
+      closedDays: String(closed || '').trim(),
       star: Math.max(0, Math.min(5, parseInt(row.star, 10) || 0)),
       memo: String(row.memo || ''),
       updatedAt: String(updated || '')
@@ -1579,7 +1615,7 @@
   function signature(list) {
     return list.map(function (p) {
       return [p.id, p.name, p.area, p.category, (p.cats || []).join(','), p.address,
-        p.star, p.memo, p.pickNote, p.signatureMenu, p.mapsUrl, p.updatedAt].join('|');
+        p.star, p.memo, p.pickNote, p.signatureMenu, p.hours, p.closedDays, p.mapsUrl, p.updatedAt].join('|');
     }).join(';');
   }
 
@@ -1987,19 +2023,21 @@
     els.fCategory.value = place ? place.category : '';
     els.fNote.value = place ? (place.pickNote || '') : '';
     els.fMenu.value = place ? (place.signatureMenu || '') : '';
+    els.fHours.value = place ? (place.hours || '') : '';
+    els.fClosed.value = place ? (place.closedDays || '') : '';
     setCats(place ? (place.cats || []) : []);
     openDialog(els.editDialog);
     setTimeout(function () { try { els.fSearch.focus(); } catch (e) {} }, 60);
   }
 
-  /* Supabase SQL(추천 메뉴 칸)을 아직 실행하지 않았으면 upsert_busan_place에
-     p_signature_menu가 없습니다. 그때 PostgREST는 404(PGRST202)를 돌려주므로,
-     메뉴를 빼고 한 번 더 보내 저장을 끝내고 앱이 스스로 표시를 남깁니다. */
-  function isSignatureMenuUnsupported(err) {
+  /* Supabase SQL(추천 메뉴·영업시간 칸)을 아직 실행하지 않았으면 upsert_busan_place에
+     그 인자가 없습니다. 그때 PostgREST는 404(PGRST202/203)를 돌려주므로, 새 칸을
+     하나씩 빼며 저장을 끝내고 앱이 스스로 표시를 남깁니다. */
+  function isUnsupportedRpc(err) {
     if (!err) return false;
     var code = (err.body && err.body.code) || '';
     if (code === 'PGRST202' || code === 'PGRST203') return true;
-    if (/Could not find the function|schema cache|signature_menu/i.test(String(err.message || ''))) return true;
+    if (/Could not find the function|schema cache|signature_menu|closed_days/i.test(String(err.message || ''))) return true;
     return err.status === 404;
   }
 
@@ -2010,14 +2048,28 @@
       p_maps_url: p.mapsUrl, p_pick_note: p.pickNote
     };
     body.p_signature_menu = p.signatureMenu || '';
+    body.p_hours = p.hours || '';
+    body.p_closed_days = p.closedDays || '';
     return rpc('upsert_busan_place', body).then(function (row) {
       state.menuSqlMissing = false;
+      state.hoursSqlMissing = false;
       return row;
     }).catch(function (err) {
-      if (!isSignatureMenuUnsupported(err)) throw err;
-      state.menuSqlMissing = true;
-      delete body.p_signature_menu;
-      return rpc('upsert_busan_place', body);
+      if (!isUnsupportedRpc(err)) throw err;
+      /* 영업시간·휴무일 칸이 없는 DB → 그 두 인자만 빼고 다시 */
+      state.hoursSqlMissing = true;
+      delete body.p_hours;
+      delete body.p_closed_days;
+      return rpc('upsert_busan_place', body).then(function (row) {
+        state.menuSqlMissing = false;
+        return row;
+      }).catch(function (err2) {
+        if (!isUnsupportedRpc(err2)) throw err2;
+        /* 추천 메뉴 칸까지 없는 더 예전 DB */
+        state.menuSqlMissing = true;
+        delete body.p_signature_menu;
+        return rpc('upsert_busan_place', body);
+      });
     });
   }
 
@@ -2036,6 +2088,8 @@
     var category = String(els.fCategory.value || '').trim();
     var pickNote = String(els.fNote.value || '').trim();
     var signatureMenu = String(els.fMenu.value || '').trim();
+    var hours = String(els.fHours.value || '').trim();
+    var closedDays = String(els.fClosed.value || '').trim();
     var mapsUrl = String(els.fMaps.value || '').trim();
 
     if (!name) { showEditorError('가게 이름을 넣어 주세요.'); return; }
@@ -2066,7 +2120,8 @@
         return upsertPlace({
           pin: pin, id: id, name: name, area: area,
           category: category, cats: cats, address: address, lat: finalLat, lng: finalLng,
-          mapsUrl: finalMaps, pickNote: pickNote, signatureMenu: signatureMenu
+          mapsUrl: finalMaps, pickNote: pickNote, signatureMenu: signatureMenu,
+          hours: hours, closedDays: closedDays
         });
       }).then(function (row) {
         var saved = rowToPlace(row);
@@ -2075,6 +2130,8 @@
             id: id, name: name, area: area, category: category, cats: cats,
             address: address, lat: finalLat, lng: finalLng, mapsUrl: finalMaps, pickNote: pickNote,
             signatureMenu: state.menuSqlMissing ? '' : signatureMenu,
+            hours: state.hoursSqlMissing ? '' : hours,
+            closedDays: state.hoursSqlMissing ? '' : closedDays,
             star: 0, memo: '', updatedAt: ''
           };
         }
@@ -2089,8 +2146,11 @@
         renderMarkers(true);
         renderSelected();
         syncMarkerSelection();
-        if (signatureMenu && state.menuSqlMissing) {
-          toast('저장했어요. 다만 추천 메뉴 칸은 Supabase SQL을 한 번 실행한 뒤부터 저장됩니다.');
+        var unsaved = [];
+        if (signatureMenu && state.menuSqlMissing) unsaved.push('추천 메뉴');
+        if ((hours || closedDays) && state.hoursSqlMissing) unsaved.push('영업시간·휴무일');
+        if (unsaved.length) {
+          toast('저장했어요. 다만 ' + unsaved.join('·') + ' 칸은 Supabase SQL을 한 번 실행한 뒤부터 저장됩니다.');
         } else {
           toast(editingId ? '수정했어요. 모든 기기에 함께 반영됩니다.' : '추가했어요. 모든 기기에 함께 반영됩니다.');
         }
@@ -2557,9 +2617,10 @@
     if (!place) return;
     els.panel.style.setProperty('--pin', catColor(place));
     els.selBadge.innerHTML = '<span class="sw" style="--c:' + esc(catColor(place)) + '">' + esc(place.area) + '</span><span>' + esc(place.category) + '</span>'
-      + openBadgeHtml(place.pickNote);
+      + openBadgeHtml(place);
     els.selName.textContent = place.name;
     els.selNote.textContent = place.pickNote || '';
+    els.selHours.innerHTML = hoursLineHtml(place);
     els.selMenu.innerHTML = menuInnerHtml(place);
     els.selAddr.textContent = place.address;
     els.selGoogle.setAttribute('href', place.mapsUrl);
@@ -2589,26 +2650,77 @@
     });
   }
 
-  /* 한줄 소개 속 '(월 휴무, 11:30~21:00)'를 읽어 오늘 영업 상태를 붙입니다.
-     적혀 있지 않으면 아무것도 표시하지 않습니다. */
+  /* 영업 배지: 새 칸(place.hours / place.closedDays)을 먼저 보고, 비어 있으면
+     한줄 소개 속 '(월 휴무, 11:30~21:00)'를 읽습니다. 그래서 영업시간 SQL을
+     아직 돌리지 않은 예전 줄도 배지가 그대로 뜨고, SQL 뒤에는 한줄 소개를
+     고쳐 써도 배지가 지워지지 않습니다. 적혀 있지 않으면 아무것도 표시하지 않습니다. */
   var DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-  function openState(note) {
-    note = String(note || '');
+  var HOUR_RE = /(\d{1,2}):(\d{2})\s*[~\-–]\s*(\d{1,2}):(\d{2})/;
+  var NOTE_CLOSED_RE = /((?:[월화수목금토일](?:요일)?\s*[·,、\/]?\s*)+)휴무/;
+
+  function ownHours(place) { return String((place && place.hours) || '').trim(); }
+  function ownClosed(place) {
+    if (!place) return '';
+    var c = place.closedDays != null ? place.closedDays : place.closed_days;
+    return String(c || '').trim();
+  }
+  /* '목요일 휴무'에서 '요일'의 '일'을 일요일로 잘못 읽지 않도록,
+     요일 글자 뒤에 붙은 '요일'을 한 토큰으로 먹으며 뽑습니다. */
+  function dayLettersIn(text) {
+    var re = /([월화수목금토일])(?:요일)?/g;
+    var s = String(text || '');
+    var out = '';
+    var m;
+    while ((m = re.exec(s)) !== null) {
+      if (out.indexOf(m[1]) === -1) out += m[1];
+    }
+    return out;
+  }
+  function noteClosedDays(note) {
+    var m = String(note || '').match(NOTE_CLOSED_RE);
+    return m ? dayLettersIn(m[1]) : '';
+  }
+  /* 휴무일 칸은 '일, 월'·'일·월'·'월요일' 어느 쪽으로 적어도 요일 글자만 봅니다.
+     '연중무휴'·'없음'은 쉬는 날이 없는 것으로 봅니다. */
+  function closedDayLetters(text) {
+    var s = String(text || '');
+    if (!s || /연중무휴|무휴일|휴무\s*없|없음/.test(s)) return '';
+    return dayLettersIn(s);
+  }
+  function openState(place) {
     var now = new Date();
-    var off = note.match(/([월화수목금토일])(?:요일)?\s*휴무/);
-    if (off && off[1] === DAY_NAMES[now.getDay()]) return { cls: 'is-closed', label: '오늘 휴무' };
-    var h = note.match(/(\d{1,2}):(\d{2})\s*[~\-–]\s*(\d{1,2}):(\d{2})/);
+    var closed = ownClosed(place) ? closedDayLetters(ownClosed(place)) : noteClosedDays(place && place.pickNote);
+    if (closed && closed.indexOf(DAY_NAMES[now.getDay()]) !== -1) return { cls: 'is-closed', label: '오늘 휴무' };
+    var h = String(ownHours(place) || (place && place.pickNote) || '').match(HOUR_RE);
     if (!h) return null;
     var open = (+h[1]) * 60 + (+h[2]);
     var close = (+h[3]) * 60 + (+h[4]);
+    if (close <= open) close += 24 * 60;   /* 자정을 넘겨 닫는 가게 */
     var cur = now.getHours() * 60 + now.getMinutes();
-    if (cur >= open && cur < close) return { cls: 'is-open', label: '영업 중' };
+    var late = cur + 24 * 60;
+    if ((cur >= open && cur < close) || (late >= open && late < close)) return { cls: 'is-open', label: '영업 중' };
     if (cur < open) return { cls: 'is-later', label: h[1] + ':' + h[2] + ' 오픈' };
     return { cls: 'is-later', label: '영업 끝' };
   }
-  function openBadgeHtml(note) {
-    var st = openState(note);
+  function openBadgeHtml(place) {
+    var st = openState(place);
     return st ? '<span class="open-badge ' + st.cls + '">' + st.label + '</span>' : '';
+  }
+  /* 카드·선택 칸의 '08:00~21:30 · 월 휴무' 한 줄.
+     새 칸이 비어 있는 예전 줄은 한줄 소개에 이미 같은 내용이 있어 그리지 않습니다. */
+  function hoursLineHtml(place) {
+    var t = ownHours(place);
+    var c = ownClosed(place);
+    if (!t && !c) return '';
+    var out = [];
+    if (t) out.push('<span class="hours-time">' + esc(t) + '</span>');
+    if (c) {
+      var letters = closedDayLetters(c);
+      var label = letters ? letters.split('').join('·') + ' 휴무' : c;
+      var today = !!letters && letters.indexOf(DAY_NAMES[new Date().getDay()]) !== -1;
+      out.push('<span class="hours-off' + (today ? ' is-today' : '') + '">' + esc(label) + '</span>');
+    }
+    return out.join('<span class="hours-sep" aria-hidden="true">·</span>');
   }
 
   /* 추천 메뉴(에디터 픽 메뉴): 'PICK' 표 + 쉼표로 이은 메뉴 한 줄.
@@ -2653,7 +2765,7 @@
       +     '</div>'
       +   '</div>'
       +   '<div class="card-head-right">'
-      +     openBadgeHtml(place.pickNote)
+      +     openBadgeHtml(place)
       +     '<span class="card-index">' + (index < 10 ? '0' + index : String(index)) + '</span>'
       +     '<div class="card-tools">'
       +       '<button type="button" class="mini-btn" data-act="edit" aria-label="' + esc(place.name) + ' 수정">수정</button>'
@@ -2662,6 +2774,7 @@
       +   '</div>'
       + '</div>'
       + '<p class="card-reason">' + esc(place.pickNote) + '</p>'
+      + '<p class="card-hours">' + hoursLineHtml(place) + '</p>'
       + menuRowHtml(place, 'card-menu')
       + '<p class="card-addr">' + esc(place.address) + '</p>'
       + '<div class="card-links">'
@@ -2990,6 +3103,7 @@
       selKakao: document.getElementById('sel-kakao'),
       selGmap: document.getElementById('sel-gmap'),
       selNote: document.getElementById('sel-note'),
+      selHours: document.getElementById('sel-hours'),
       selMenu: document.getElementById('sel-menu'),
 
       dbStatus: document.getElementById('db-status'),
@@ -3020,6 +3134,8 @@
       fCategory: document.getElementById('f-category'),
       fNote: document.getElementById('f-note'),
       fMenu: document.getElementById('f-menu'),
+      fHours: document.getElementById('f-hours'),
+      fClosed: document.getElementById('f-closed'),
       catChecks: document.getElementById('cat-checks'),
       searchResults: document.getElementById('search-results'),
       searchNote: document.getElementById('search-note'),
