@@ -1937,16 +1937,20 @@
   function guessKinds(item) {
     var c = String((item && item.category_name) || '');
     var cats = [];
-    if (/카페|커피/.test(c)) cats.push('카페');
-    if (/빵|제과|디저트|도넛|베이커리/.test(c)) cats.push('빵·디저트');
-    if (/음식점|한식|중식|일식|양식|국밥|분식|식당|고기|횟집/.test(c)) cats.push('밥집');
+    var bakery = /빵|제과|디저트|도넛|베이커리/.test(c);
+    var cafe = /카페|커피/.test(c);
+    if (bakery) cats.push('빵·디저트');
+    if (cafe) cats.push('카페');
+    if (!cats.length && /음식점|한식|중식|일식|양식|국밥|분식|식당|고기|횟집/.test(c)) cats.push('밥집');
     return cats;
   }
 
   function detailTag(item) {
-    var parts = String((item && item.category_name) || '').split('>').map(function (s) { return s.trim(); }).filter(Boolean);
+    var parts = String((item && item.category_name) || '').split('>')
+      .map(function (s) { return s.trim(); })
+      .filter(Boolean);
     if (!parts.length) return '';
-    return parts.slice(-2).join('·');
+    return parts[parts.length - 1].replace(/\s*,\s*/g, '·');
   }
 
   function renderSearchResults(list) {
@@ -3030,7 +3034,7 @@
     bindEditor();
     bindMapCard();
     renderLock();
-    renderStatus();
+    els.dbStatusText.textContent = '연결 중…';
     initMap();
 
     loadPlaces().then(function (list) {
