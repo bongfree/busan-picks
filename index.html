@@ -972,7 +972,7 @@
     <h2>이용 안내</h2>
     <p>목록은 부산 아카이브 DB(Supabase)에서 실시간으로 읽어 옵니다. 이 화면에서 바로 추가·수정·삭제하고, 별점과 한줄 메모를 가족 폰과 함께 쓰실 수 있습니다.</p>
     <ol>
-      <li><strong>맛집 추가</strong>를 누르고 가게 이름·주소를 적은 뒤 <strong>카카오로 좌표 찾기</strong>를 누르면, 결과를 골라 이름·주소·좌표·지도 링크가 자동으로 채워집니다.</li>
+      <li><strong>맛집 추가</strong>를 누르고 가게 이름·주소를 적은 뒤 <strong>카카오로 좌표 찾기</strong>를 누르면, 결과를 골라 이름·주소가 자동으로 채워집니다. 좌표와 지도 링크는 따로 적지 않아도 함께 저장됩니다.</li>
       <li>카드의 <strong>수정</strong>·<strong>삭제</strong>로 그 자리에서 고치거나 지울 수 있습니다(삭제는 한 번 더 물어봅니다).</li>
       <li>처음 저장할 때 <strong>편집 비밀번호</strong>를 한 번 묻습니다. 맞으면 그 기기에 기억해 두고, 목록 위의 <strong>편집 중</strong>을 누르면 언제든 다시 잠급니다. 잠겨 있을 땐 적어 둔 별점·메모만 보이고, 편집 중일 땐 입력칸과 수정·삭제가 나타납니다.</li>
     </ol>
@@ -1014,26 +1014,16 @@
           <button type="button" class="btn" id="btn-kakao-search">카카오로 좌표 찾기</button>
         </div>
         <ul class="search-results" id="search-results" aria-live="polite"></ul>
-        <p class="form-note" id="search-note">결과를 누르면 이름·주소·좌표·지도 링크가 자동으로 채워집니다.</p>
+        <p class="form-note" id="search-note">결과를 누르면 이름·주소가 자동으로 채워지고, 좌표는 함께 저장됩니다.</p>
       </div>
       <div class="field">
         <label for="f-address">주소</label>
         <input id="f-address" type="text" maxlength="120" placeholder="부산 기장군 일광읍 ..." autocomplete="off">
       </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="f-lat">위도</label>
-          <input id="f-lat" type="number" step="0.0000001" inputmode="decimal" placeholder="35.2648241">
-        </div>
-        <div class="field">
-          <label for="f-lng">경도</label>
-          <input id="f-lng" type="number" step="0.0000001" inputmode="decimal" placeholder="129.2211752">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f-maps">지도 링크</label>
-        <input id="f-maps" type="text" maxlength="300" placeholder="https://place.map.kakao.com/... (비우면 좌표로 만듭니다)" autocomplete="off">
-      </div>
+      <!-- 위도·경도·지도 링크는 화면에 드러내지 않고 내부 값으로만 들고 있는다 -->
+      <input id="f-lat" type="hidden" autocomplete="off">
+      <input id="f-lng" type="hidden" autocomplete="off">
+      <input id="f-maps" type="hidden" autocomplete="off">
       <div class="field-row">
         <div class="field">
           <label for="f-area">지역</label>
@@ -1748,6 +1738,25 @@
     });
   }
 
+  /* 주소만 적고 검색 결과를 고르지 않았을 때 좌표를 조용히 찾아 준다. 실패하면 null. */
+  function resolveAddressCoords(address) {
+    var query = String(address || '').trim();
+    if (!query) return Promise.resolve(null);
+    return ensureKakaoServices().then(function (services) {
+      return new Promise(function (resolve) {
+        var geocoder = new services.Geocoder();
+        geocoder.addressSearch(query, function (result, status) {
+          if (status === services.Status.OK && result && result.length) {
+            var lat = parseFloat(result[0].y);
+            var lng = parseFloat(result[0].x);
+            if (isFinite(lat) && isFinite(lng)) { resolve({ lat: lat, lng: lng }); return; }
+          }
+          resolve(null);
+        });
+      });
+    }).catch(function () { return null; });
+  }
+
   function catInputs() { return els.catChecks.querySelectorAll('input[type="checkbox"]'); }
 
   function selectedCats() {
@@ -1786,10 +1795,10 @@
   function renderSearchResults(list) {
     els.searchResults.innerHTML = '';
     if (!list.length) {
-      els.searchNote.textContent = '검색 결과가 없어요. 주소와 좌표를 직접 넣어 주세요.';
+      els.searchNote.textContent = '검색 결과가 없어요. 주소를 직접 적어 주세요.';
       return;
     }
-    els.searchNote.textContent = '결과를 누르면 이름·주소·좌표가 자동으로 채워집니다.';
+    els.searchNote.textContent = '결과를 누르면 이름·주소가 자동으로 채워집니다.';
     list.forEach(function (item) {
       var li = document.createElement('li');
       var btn = document.createElement('button');
@@ -1821,7 +1830,7 @@
     }
     if (!String(els.fCategory.value || '').trim()) els.fCategory.value = detailTag(item);
     els.searchResults.innerHTML = '';
-    els.searchNote.textContent = '좌표를 채웠어요. 필요하면 아래에서 고쳐 주세요.';
+    els.searchNote.textContent = '이 장소로 저장할게요. 이름·주소는 아래에서 고칠 수 있어요.';
   }
 
   function runKakaoSearch() {
@@ -1837,8 +1846,8 @@
     }).catch(function (err) {
       els.searchResults.innerHTML = '';
       els.searchNote.textContent = (err && err.message === 'KAKAO_SDK')
-        ? '카카오 지도를 불러오지 못했어요. 주소와 좌표를 직접 넣어 주세요.'
-        : '카카오 검색을 쓰지 못했어요. 주소와 좌표를 직접 넣어 주세요.';
+        ? '카카오 지도를 불러오지 못했어요. 주소만 적어 저장해도 됩니다.'
+        : '카카오 검색을 쓰지 못했어요. 주소만 적어 저장해도 됩니다.';
     }).then(function () {
       els.btnKakaoSearch.disabled = false;
     });
@@ -1861,7 +1870,7 @@
     els.editError.hidden = true;
     els.editError.textContent = '';
     els.searchResults.innerHTML = '';
-    els.searchNote.textContent = '결과를 누르면 이름·주소·좌표·지도 링크가 자동으로 채워집니다.';
+    els.searchNote.textContent = '결과를 누르면 이름·주소가 자동으로 채워지고, 좌표는 함께 저장됩니다.';
     els.fName.value = place ? place.name : '';
     els.fSearch.value = place ? place.name : '';
     els.fAddress.value = place ? place.address : '';
@@ -1895,44 +1904,58 @@
     if (!name) { showEditorError('가게 이름을 넣어 주세요.'); return; }
     if (!cats.length) { showEditorError('종류를 하나 이상 골라 주세요.'); return; }
     if (!address) { showEditorError('주소를 넣어 주세요. 카카오로 좌표 찾기를 쓰면 자동으로 채워집니다.'); return; }
-    if (!isFinite(lat) || !isFinite(lng)) { showEditorError('위도·경도를 숫자로 넣어 주세요.'); return; }
     if (!category) category = cats[0];
-    if (!mapsUrl) mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng;
 
     var id = editingId || newId(name);
     els.editError.hidden = true;
     els.editSave.disabled = true;
 
-    withPin(function (pin) {
-      return rpc('upsert_busan_place', {
-        p_pin: pin, p_id: id, p_name: name, p_area: area, p_category: category,
-        p_cats: cats, p_address: address, p_lat: lat, p_lng: lng,
-        p_maps_url: mapsUrl, p_pick_note: pickNote
-      });
-    }).then(function (row) {
-      var saved = rowToPlace(row);
-      if (!saved.id) {
-        saved = {
-          id: id, name: name, area: area, category: category, cats: cats,
-          address: address, lat: lat, lng: lng, mapsUrl: mapsUrl, pickNote: pickNote,
-          star: 0, memo: '', updatedAt: ''
-        };
+    /* 좌표·지도 링크는 화면에 드러내지 않는다.
+       검색 결과를 고르지 않았으면 주소로 조용히 찾아 채운다. */
+    var coords = (isFinite(lat) && isFinite(lng))
+      ? Promise.resolve({ lat: lat, lng: lng })
+      : resolveAddressCoords(address);
+
+    coords.then(function (pt) {
+      if (!pt) {
+        showEditorError('주소로 위치를 찾지 못했어요. 가게 이름으로 카카오로 좌표 찾기를 눌러 결과를 골라 주세요.');
+        return null;
       }
-      var at = indexOfPlace(saved.id);
-      if (at >= 0) state.places[at] = saved;
-      else state.places.push(saved);
-      sortPlaces();
-      cachePlaces(state.places);
-      closeDialog(els.editDialog);
-      state.selectedId = saved.id;
-      renderCards();
-      renderMarkers(true);
-      renderSelected();
-      syncMarkerSelection();
-      toast(editingId ? '수정했어요. 모든 기기에 함께 반영됩니다.' : '추가했어요. 모든 기기에 함께 반영됩니다.');
-    }).catch(function (err) {
-      if (err && err.cancelled) return;
-      showEditorError(errorText(err));
+      var finalLat = pt.lat;
+      var finalLng = pt.lng;
+      var finalMaps = mapsUrl || ('https://www.google.com/maps/search/?api=1&query=' + finalLat + ',' + finalLng);
+
+      return withPin(function (pin) {
+        return rpc('upsert_busan_place', {
+          p_pin: pin, p_id: id, p_name: name, p_area: area, p_category: category,
+          p_cats: cats, p_address: address, p_lat: finalLat, p_lng: finalLng,
+          p_maps_url: finalMaps, p_pick_note: pickNote
+        });
+      }).then(function (row) {
+        var saved = rowToPlace(row);
+        if (!saved.id) {
+          saved = {
+            id: id, name: name, area: area, category: category, cats: cats,
+            address: address, lat: finalLat, lng: finalLng, mapsUrl: finalMaps, pickNote: pickNote,
+            star: 0, memo: '', updatedAt: ''
+          };
+        }
+        var at = indexOfPlace(saved.id);
+        if (at >= 0) state.places[at] = saved;
+        else state.places.push(saved);
+        sortPlaces();
+        cachePlaces(state.places);
+        closeDialog(els.editDialog);
+        state.selectedId = saved.id;
+        renderCards();
+        renderMarkers(true);
+        renderSelected();
+        syncMarkerSelection();
+        toast(editingId ? '수정했어요. 모든 기기에 함께 반영됩니다.' : '추가했어요. 모든 기기에 함께 반영됩니다.');
+      }).catch(function (err) {
+        if (err && err.cancelled) return;
+        showEditorError(errorText(err));
+      });
     }).then(function () {
       els.editSave.disabled = false;
     });
