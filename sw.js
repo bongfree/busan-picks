@@ -3,7 +3,7 @@
    새 버전이 배포되면 다음 실행에서 바로 반영되게 합니다. */
 'use strict';
 
-var VERSION = 'busan-picks-v4';
+var VERSION = 'busan-picks-v5';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -50,6 +50,9 @@ self.addEventListener('fetch', function (event) {
 
   var url;
   try { url = new URL(request.url); } catch (e) { return; }
+
+  /* DB(Supabase) 요청은 절대 캐시하지 않습니다 — 별점·메모·목록은 항상 최신이어야 합니다. */
+  if (url.hostname === 'supabase.co' || /\.supabase\.co$/.test(url.hostname)) return;
 
   /* 다른 출처: Leaflet(CDN)만 런타임 캐시. 지도 타일은 용량이 커서 캐시하지 않습니다. */
   if (url.origin !== self.location.origin) {

@@ -857,6 +857,165 @@
     white-space: pre;
   }
   .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+  /* ── 툴바: 연결 상태 · 편집 잠금 · 추가 ───── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 9.6px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 999px;
+    background: var(--muted);
+    flex: 0 0 auto;
+  }
+  .status-pill.online { color: #0F766E; border-color: var(--line-strong); }
+  .status-pill.online .status-dot { background: #0F766E; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.13); }
+  @media (prefers-color-scheme: dark) {
+    .status-pill.online { color: #2DD4BF; }
+    .status-pill.online .status-dot { background: #2DD4BF; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16); }
+  }
+  .toolbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-btn.on {
+    color: var(--accent);
+    border-color: var(--line-strong);
+    background: var(--accent-soft);
+  }
+  .pill-btn:active { transform: translateY(1px); }
+  .btn-add { padding: 8px 13px; font-size: 12.5px; }
+  .card-tools { display: flex; gap: 4px; }
+  .mini-btn {
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .mini-btn:hover { color: var(--ink); border-color: var(--line-strong); background: var(--surface-2); }
+  .mini-btn.danger:hover { color: #B91C1C; border-color: #FCA5A5; }
+  .card-head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 0 0 auto; }
+  .card-busy { opacity: 0.55; pointer-events: none; }
+
+  /* ── 입력 폼 ─────────────────────────────── */
+  dialog.sheet .sheet-body { max-height: calc(100vh - 36px); overflow-y: auto; }
+  .form-grid { display: flex; flex-direction: column; gap: 11px; margin-top: 4px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field > label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field input[type="password"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .field textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .search-row { display: flex; gap: 6px; }
+  .search-row input { flex: 1 1 auto; min-width: 0; }
+  .search-row .btn { flex: 0 0 auto; }
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .search-results:empty { display: none; }
+  .search-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+  }
+  .search-item:hover, .search-item:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+  .search-item b { display: block; font-size: 13px; font-weight: 800; }
+  .search-item span { display: block; margin-top: 1px; font-size: 11px; color: var(--muted); }
+  .cat-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat-check {
+    --pin: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cat-check input { accent-color: var(--accent); margin: 0; }
+  .cat-check:has(input:checked) { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .form-note { margin: 0; font-size: 11px; line-height: 1.55; color: var(--muted); }
+  .form-error { margin: 0; font-size: 11.5px; font-weight: 700; color: #B91C1C; line-height: 1.5; }
+  @media (prefers-color-scheme: dark) { .form-error { color: #FCA5A5; } }
+  .pin-input {
+    text-align: center;
+    letter-spacing: 0.35em;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .avoid-wrap { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -931,6 +1090,15 @@
     <section class="list-panel" aria-label="스팟 목록">
 
       <div class="filters">
+        <div class="toolbar">
+          <span class="status-pill" id="db-status" title="데이터 연결 상태">
+            <span class="status-dot" aria-hidden="true"></span><span id="db-status-text" aria-live="polite">연결 중…</span>
+          </span>
+          <div class="toolbar-right">
+            <button type="button" class="pill-btn" id="btn-lock" aria-pressed="false">🔒 편집 잠금</button>
+            <button type="button" class="btn btn-primary btn-add" id="btn-new">＋ 맛집 추가</button>
+          </div>
+        </div>
         <div class="filter-strip" id="filter-strip" role="group" aria-label="지역 필터">
           <button type="button" class="chip active" data-area="all">지역 전체</button>
           <button type="button" class="chip" data-area="기장·일광">기장·일광</button>
@@ -956,13 +1124,13 @@
       <div class="cards" id="cards"></div>
 
       <div class="add-box">
-        <p>다녀와서 좋았던 곳, 찜해 둔 가게를 <code>places.json</code>에 한 줄 추가하면<br>이 지도에 바로 핀이 꽂힙니다.</p>
-        <button type="button" class="btn btn-primary" id="btn-add">＋ 새 픽 추가하는 법</button>
+        <p><strong>＋ 맛집 추가</strong>는 카카오에서 좌표를 찾아 DB에 바로 저장하고,<br>별점·한줄 메모는 모든 기기에 함께 반영됩니다.</p>
+        <button type="button" class="btn" id="btn-help">이용 안내</button>
       </div>
 
       <p class="site-foot">
         지도 &copy; Kakao · 지도 엔진 카카오맵 (대체 지도 &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자 · Leaflet).<br>
-        별점과 한줄 메모는 이 기기의 브라우저에만 저장됩니다(서버 전송 없음).
+        목록·별점·한줄 메모는 보안 DB(Supabase)에 저장되어 가족 폰끼리 함께 반영됩니다. 연결이 끊기면 마지막으로 받은 목록을 보여 줍니다.
       </p>
     </section>
   </div>
@@ -970,37 +1138,122 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<dialog class="sheet" id="add-dialog">
+<dialog class="sheet" id="help-dialog">
   <div class="sheet-body">
-    <h2>새 픽 추가하는 법</h2>
-    <p>이 앱은 <code>places.json</code> 한 파일이 목록의 원본입니다. 아래 항목을 복사해 배열 끝에 붙이고 값만 바꾸면 지도·목록·필터가 한 번에 갱신됩니다.</p>
+    <h2>이용 안내</h2>
+    <p>목록은 부산 아카이브 DB(Supabase)에서 실시간으로 읽어 옵니다. 이 화면에서 바로 추가·수정·삭제하고, 별점과 한줄 메모를 가족 폰과 함께 쓰실 수 있습니다.</p>
     <ol>
-      <li>GitHub에서 저장소의 <code>places.json</code> 열기 &rarr; 연필 아이콘</li>
-      <li>마지막 <code>}</code> 뒤에 <code>,</code>를 찍고 아래 항목 붙여넣기</li>
-      <li><code>id</code>는 겹치지 않는 영문 이름으로, <code>cats</code>는 <code>카페</code> · <code>빵·디저트</code> · <code>밥집</code> 중에서</li>
-      <li>위도·경도는 구글 지도에서 그 자리를 길게 눌러 나오는 숫자를 그대로</li>
+      <li><strong>＋ 맛집 추가</strong>를 누르고 가게 이름·주소를 적은 뒤 <strong>카카오로 좌표 찾기</strong>를 누르면, 결과를 골라 이름·주소·좌표·지도 링크가 자동으로 채워집니다.</li>
+      <li>카드의 <strong>수정</strong>·<strong>삭제</strong>로 그 자리에서 고치거나 지울 수 있습니다(삭제는 한 번 더 물어봅니다).</li>
+      <li>처음 저장할 때 <strong>편집 비밀번호</strong>를 한 번 묻습니다. 맞으면 그 기기에 기억해 두고, 머리말의 <strong>🔓 편집 가능</strong>을 눌러 언제든 잠글 수 있습니다.</li>
     </ol>
-    <pre class="template" id="template-code">{
-  "id": "my-new-place",
-  "name": "가게 이름",
-  "area": "기장·일광",
-  "category": "카페·핸드드립",
-  "cats": ["카페"],
-  "address": "부산 기장군 일광읍 ...",
-  "lat": 35.2648241,
-  "lng": 129.2211752,
-  "mapsUrl": "https://map.naver.com/p/search/...",
-  "pickNote": "한 줄 소개 (영업시간·휴무일 메모)"
-}</pre>
-    <p style="font-size:11.5px;">인터넷이 끊긴 채 처음 열 때도 목록이 보이도록 <code>index.html</code>의 <code>FALLBACK_PLACES</code>에도 같은 항목을 넣어 두면 좋습니다.</p>
+    <p style="font-size:11.5px;">지도·목록 보기는 비밀번호 없이 누구나 됩니다. 인터넷이 끊기면 마지막으로 받은 목록을 보여 주고, 연결되면 자동으로 다시 받아 옵니다. 저장소의 <code>places.json</code>은 앱을 처음 열 때 쓰는 백업 목록입니다.</p>
     <div class="sheet-actions">
-      <button type="button" class="btn" id="btn-copy-template">템플릿 복사</button>
       <button type="button" class="btn btn-primary" id="btn-close-dialog">닫기</button>
     </div>
   </div>
 </dialog>
 
-<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=394a64bc5c9b29ccf4ca5bfb2d31abec&amp;autoload=false"></script>
+<dialog class="sheet" id="pin-dialog">
+  <form class="sheet-body" id="pin-form">
+    <h2>편집 비밀번호</h2>
+    <p>맛집 추가·수정·삭제와 별점·메모 저장에 쓰는 비밀번호입니다. 맞으면 이 기기에 기억해 두고 다시 묻지 않습니다.</p>
+    <div class="field">
+      <label for="pin-input">비밀번호</label>
+      <input class="pin-input" id="pin-input" type="password" inputmode="numeric" autocomplete="current-password" enterkeyhint="done" maxlength="24" aria-describedby="pin-msg">
+    </div>
+    <p class="form-error" id="pin-msg" role="alert" hidden></p>
+    <div class="sheet-actions" style="margin-top:14px;">
+      <button type="button" class="btn" id="pin-cancel">취소</button>
+      <button type="submit" class="btn btn-primary" id="pin-submit">확인</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="edit-dialog">
+  <form class="sheet-body" id="edit-form" novalidate>
+    <h2 id="edit-title">맛집 추가</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="f-name">가게 이름</label>
+        <input id="f-name" type="text" maxlength="60" placeholder="예: 베이커리와이" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-search">장소·주소 검색</label>
+        <div class="search-row">
+          <input id="f-search" type="text" placeholder="가게 이름이나 도로명 주소" enterkeyhint="search" autocomplete="off">
+          <button type="button" class="btn" id="btn-kakao-search">카카오로 좌표 찾기</button>
+        </div>
+        <ul class="search-results" id="search-results" aria-live="polite"></ul>
+        <p class="form-note" id="search-note">결과를 누르면 이름·주소·좌표·지도 링크가 자동으로 채워집니다.</p>
+      </div>
+      <div class="field">
+        <label for="f-address">주소</label>
+        <input id="f-address" type="text" maxlength="120" placeholder="부산 기장군 일광읍 ..." autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-lat">위도</label>
+          <input id="f-lat" type="number" step="0.0000001" inputmode="decimal" placeholder="35.2648241">
+        </div>
+        <div class="field">
+          <label for="f-lng">경도</label>
+          <input id="f-lng" type="number" step="0.0000001" inputmode="decimal" placeholder="129.2211752">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-maps">지도 링크</label>
+        <input id="f-maps" type="text" maxlength="300" placeholder="https://place.map.kakao.com/... (비우면 좌표로 만듭니다)" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-area">지역</label>
+          <select id="f-area">
+            <option>기장·일광</option>
+            <option>정관</option>
+            <option>금정·동래</option>
+            <option>해운대·수영</option>
+            <option>기타 부산</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-category">세부 태그</label>
+          <input id="f-category" type="text" maxlength="30" placeholder="예: 스페셜티 카페" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label>종류 <span style="font-weight:600;">(여러 개 고를 수 있어요)</span></label>
+        <div class="cat-checks" id="cat-checks">
+          <label class="cat-check"><input type="checkbox" value="카페">☕ 카페</label>
+          <label class="cat-check"><input type="checkbox" value="빵·디저트">🥐 빵·디저트</label>
+          <label class="cat-check"><input type="checkbox" value="밥집">🍽️ 밥집</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-note">한줄 소개</label>
+        <textarea id="f-note" maxlength="120" placeholder="예: 소금빵 맛집, 주차 편함 (영업시간·휴무일)"></textarea>
+      </div>
+      <p class="form-error" id="edit-error" role="alert" hidden></p>
+    </div>
+    <div class="sheet-actions" style="margin-top:14px;">
+      <button type="button" class="btn" id="edit-cancel">취소</button>
+      <button type="submit" class="btn btn-primary" id="edit-save">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="confirm-dialog">
+  <div class="sheet-body">
+    <h2>이 픽을 지울까요?</h2>
+    <p id="confirm-text"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="confirm-cancel">취소</button>
+      <button type="button" class="btn btn-primary" id="confirm-ok">지우기</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=394a64bc5c9b29ccf4ca5bfb2d31abec&amp;libraries=services&amp;autoload=false"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
@@ -1214,6 +1467,8 @@
     area: 'all',
     cat: 'all',
     selectedId: null,
+    dbOnline: false,
+    pin: storeGet('busan_picks_edit_pin') || '',
     engine: null,      /* 'kakao' | 'leaflet' */
     map: null,         /* Leaflet 지도 (대체) */
     tile: null,
@@ -1238,12 +1493,6 @@
   }
   function storeSet(key, value) {
     try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
-  }
-  function starKey(id) { return 'pick_star_' + id; }
-  function memoKey(id) { return 'pick_memo_' + id; }
-  function getRating(id) {
-    var v = parseInt(storeGet(starKey(id)) || '0', 10);
-    return (v >= 1 && v <= 5) ? v : 0;
   }
   function isDark() {
     return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -1292,6 +1541,610 @@
       clearTimeout(timer);
       timer = setTimeout(fn, ms);
     };
+  }
+
+  /* ── 2-A. DB(Supabase) ───────────────────────────────────────
+     목록 읽기는 누구나, 쓰기(추가·수정·삭제·별점·메모)는 편집 비밀번호가
+     있어야 합니다. 비밀번호는 DB 안에만 있고 이 파일에는 들어 있지 않습니다. */
+  var SUPABASE_URL = 'https://yahxscvtyvndghbvuugc.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_2iLTaXMYagI2Fxy7VMPQTA_zZD4Bdmc';
+  var PIN_KEY = 'busan_picks_edit_pin';
+  var CACHE_KEY = 'busan_picks_cache';
+  var PIN_PROBE_ID = '__pin_check__';   /* 비밀번호 확인용, DB에 없는 id */
+
+  var pinResolver = null;
+  var confirmResolver = null;
+  var editingId = null;
+  var kakaoServicesPromise = null;
+  var lastLoadAt = 0;
+
+  function sbHeaders(extra) {
+    var h = { 'apikey': SUPABASE_KEY, 'Accept': 'application/json' };
+    if (extra) {
+      for (var k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
+      }
+    }
+    return h;
+  }
+
+  function rpc(name, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: sbHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+        if (!res.ok) {
+          var detail = '';
+          if (data && typeof data === 'object') detail = data.message || data.details || data.hint || '';
+          var err = new Error(detail || ('HTTP ' + res.status));
+          err.status = res.status;
+          err.body = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function isInvalidPin(err) {
+    var msg = String((err && err.message) || '');
+    if (msg.indexOf('INVALID_PIN') !== -1) return true;
+    var body = err && err.body;
+    if (body && typeof body === 'object' && String(body.message || '').indexOf('INVALID_PIN') !== -1) return true;
+    return false;
+  }
+
+  function errorText(err) {
+    var msg = String((err && err.message) || '');
+    if (msg.indexOf('INVALID_PIN') !== -1) return '편집 비밀번호가 맞지 않아요.';
+    if (msg.indexOf('NOT_FOUND') !== -1) return 'DB에서 이 픽을 찾지 못했어요. 새로고침해 주세요.';
+    if (!msg) return '저장하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return '네트워크 연결을 확인해 주세요.';
+    return msg;
+  }
+
+  function rowToPlace(row) {
+    row = row || {};
+    var maps = row.maps_url != null ? row.maps_url : row.mapsUrl;
+    var note = row.pick_note != null ? row.pick_note : row.pickNote;
+    var updated = row.updated_at != null ? row.updated_at : row.updatedAt;
+    return {
+      id: String(row.id || ''),
+      name: String(row.name || ''),
+      area: String(row.area || '기타 부산'),
+      category: String(row.category || ''),
+      cats: Array.isArray(row.cats) ? row.cats.slice() : [],
+      address: String(row.address || ''),
+      lat: Number(row.lat),
+      lng: Number(row.lng),
+      mapsUrl: String(maps || ''),
+      pickNote: String(note || ''),
+      star: Math.max(0, Math.min(5, parseInt(row.star, 10) || 0)),
+      memo: String(row.memo || ''),
+      updatedAt: String(updated || '')
+    };
+  }
+
+  function fetchPlaces() {
+    return fetch(SUPABASE_URL + '/rest/v1/places?select=*', {
+      headers: sbHeaders(),
+      cache: 'no-store'
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Supabase ' + res.status);
+      return res.json();
+    }).then(function (rows) {
+      if (!Array.isArray(rows)) throw new Error('places 응답 형식이 달라요');
+      return rows.map(rowToPlace).filter(function (p) {
+        return p.id && p.name && isFinite(p.lat) && isFinite(p.lng);
+      });
+    });
+  }
+
+  function byName(a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); }
+
+  function sortPlaces() { state.places = state.places.slice().sort(byName); }
+
+  function indexOfPlace(id) {
+    for (var i = 0; i < state.places.length; i++) {
+      if (state.places[i].id === id) return i;
+    }
+    return -1;
+  }
+
+  function cachePlaces(list) {
+    try { storeSet(CACHE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function readCache() {
+    var raw = storeGet(CACHE_KEY);
+    if (!raw) return null;
+    try {
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list) || !list.length) return null;
+      return list.map(rowToPlace).filter(function (p) { return p.id && p.name; });
+    } catch (e) { return null; }
+  }
+
+  function signature(list) {
+    return list.map(function (p) {
+      return [p.id, p.name, p.area, p.category, (p.cats || []).join(','), p.address,
+        p.star, p.memo, p.pickNote, p.mapsUrl, p.updatedAt].join('|');
+    }).join(';');
+  }
+
+  /* ── 2-B. 편집 비밀번호 ───────────────────────────────────── */
+  function getPin() { return state.pin || ''; }
+
+  function renderLock() {
+    if (!els.btnLock) return;
+    var on = !!getPin();
+    els.btnLock.textContent = on ? '🔓 편집 가능' : '🔒 편집 잠금';
+    els.btnLock.classList.toggle('on', on);
+    els.btnLock.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.btnLock.title = on ? '누르면 이 기기에서 편집을 잠급니다' : '누르면 비밀번호를 넣고 편집을 엽니다';
+  }
+
+  function rememberPin(pin) {
+    state.pin = pin;
+    storeSet(PIN_KEY, pin);
+    renderLock();
+  }
+
+  function forgetPin() {
+    state.pin = '';
+    try { window.localStorage.removeItem(PIN_KEY); } catch (e) {}
+    renderLock();
+  }
+
+  /* 없는 id로 삭제를 시도하는 확인용 호출입니다. 비밀번호가 맞을 때만 false가
+     돌아오고, 지워지는 행은 없습니다(비밀번호가 틀리면 INVALID_PIN). */
+  function verifyPin(pin) {
+    return rpc('delete_busan_place', { p_pin: pin, p_id: PIN_PROBE_ID }).then(function (removed) {
+      if (removed === true) throw new Error('비밀번호를 확인하지 못했어요.');
+      return true;
+    });
+  }
+
+  function openDialog(dlg) {
+    if (!dlg) return;
+    if (dlg.showModal) {
+      try { dlg.showModal(); return; } catch (e) {}
+    }
+    dlg.setAttribute('open', '');
+  }
+
+  function closeDialog(dlg) {
+    if (!dlg) return;
+    if (dlg.close) {
+      try { dlg.close(); return; } catch (e) {}
+    }
+    dlg.removeAttribute('open');
+  }
+
+  function showPinError(text) {
+    els.pinMsg.hidden = false;
+    els.pinMsg.textContent = text;
+  }
+
+  function askPin(message) {
+    return new Promise(function (resolve, reject) {
+      if (pinResolver) {
+        var busy = new Error('PIN_BUSY');
+        busy.cancelled = true;
+        reject(busy);
+        return;
+      }
+      els.pinMsg.hidden = true;
+      els.pinMsg.textContent = '';
+      els.pinInput.value = '';
+      if (message) showPinError(message);
+      pinResolver = { resolve: resolve, reject: reject };
+      openDialog(els.pinDialog);
+      setTimeout(function () { try { els.pinInput.focus(); } catch (e) {} }, 50);
+    });
+  }
+
+  function submitPin(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var pin = String(els.pinInput.value || '').trim();
+    if (!pin) { showPinError('비밀번호를 입력해 주세요.'); return; }
+    els.pinSubmit.disabled = true;
+    verifyPin(pin).then(function () {
+      rememberPin(pin);
+      closeDialog(els.pinDialog);
+      var r = pinResolver;
+      pinResolver = null;
+      if (r) r.resolve(pin);
+      toast('편집을 열었어요. 이 기기에 비밀번호를 기억해 둡니다.');
+    }).catch(function (err) {
+      if (isInvalidPin(err)) {
+        showPinError('비밀번호가 맞지 않아요. 다시 입력해 주세요.');
+        try { els.pinInput.select(); } catch (e2) {}
+      } else {
+        showPinError('확인하지 못했어요. ' + errorText(err));
+      }
+    }).then(function () {
+      els.pinSubmit.disabled = false;
+    });
+  }
+
+  function cancelPin() {
+    closeDialog(els.pinDialog);
+    var r = pinResolver;
+    pinResolver = null;
+    if (r) {
+      var err = new Error('PIN_CANCELLED');
+      err.cancelled = true;
+      r.reject(err);
+    }
+  }
+
+  function withPin(action) {
+    var pin = getPin();
+    if (pin) {
+      return action(pin).catch(function (err) {
+        if (!isInvalidPin(err)) throw err;
+        forgetPin();
+        return askPin('저장된 비밀번호가 맞지 않아요. 다시 입력해 주세요.').then(function (next) {
+          return action(next);
+        });
+      });
+    }
+    return askPin().then(function (next) { return action(next); });
+  }
+
+  function pushFeedback(place, star, memo) {
+    return withPin(function (pin) {
+      return rpc('update_busan_place_feedback', {
+        p_pin: pin, p_id: place.id, p_star: star, p_memo: memo
+      }).then(function (row) {
+        if (row && row.id) {
+          var saved = rowToPlace(row);
+          place.star = saved.star;
+          place.memo = saved.memo;
+          place.updatedAt = saved.updatedAt;
+        }
+        cachePlaces(state.places);
+        return true;
+      });
+    });
+  }
+
+  /* ── 2-C. 연결 상태 · 자동 새로고침 ───────────────────────── */
+  function renderStatus() {
+    if (!els.dbStatus) return;
+    els.dbStatus.classList.toggle('online', !!state.dbOnline);
+    els.dbStatusText.textContent = state.dbOnline ? 'DB 연결됨' : '오프라인 캐시';
+    els.dbStatus.title = state.dbOnline
+      ? 'Supabase DB에서 실시간으로 읽고 있습니다'
+      : '마지막으로 받은 목록을 보여 줍니다 (연결되면 자동으로 다시 받아 옵니다)';
+  }
+
+  function refreshFromDb(silent) {
+    return fetchPlaces().then(function (list) {
+      lastLoadAt = Date.now();
+      state.dbOnline = true;
+      list.sort(byName);
+      var changed = signature(list) !== signature(state.places);
+      if (changed) {
+        state.places = list;
+        cachePlaces(state.places);
+        if (indexOfPlace(state.selectedId) < 0) state.selectedId = state.places[0] ? state.places[0].id : null;
+        renderCards();
+        renderMarkers(false);
+        renderSelected();
+        syncMapCard();
+      }
+      renderStatus();
+      return state.places;
+    }).catch(function (err) {
+      state.dbOnline = false;
+      renderStatus();
+      if (window.console && console.info) console.info('[부산 아카이브] DB를 읽지 못했습니다:', err && err.message);
+      return state.places;
+    });
+  }
+
+  function maybeRefresh() {
+    if (document.hidden) return;
+    if (Date.now() - lastLoadAt < 20000) return;
+    refreshFromDb(true);
+  }
+
+  /* ── 2-D. 맛집 추가·수정·삭제 ─────────────────────────────── */
+  function ensureKakaoServices() {
+    if (kakaoServicesPromise) return kakaoServicesPromise;
+    var p = new Promise(function (resolve, reject) {
+      if (!window.kakao || !window.kakao.maps) { reject(new Error('KAKAO_SDK')); return; }
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error('KAKAO_TIMEOUT'));
+      }, 5000);
+      try {
+        window.kakao.maps.load(function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (window.kakao.maps.services) resolve(window.kakao.maps.services);
+          else reject(new Error('KAKAO_SERVICES'));
+        });
+      } catch (e) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(e);
+      }
+    });
+    kakaoServicesPromise = p.catch(function (err) {
+      kakaoServicesPromise = null;
+      throw err;
+    });
+    return kakaoServicesPromise;
+  }
+
+  function kakaoSearch(query) {
+    return ensureKakaoServices().then(function (services) {
+      return new Promise(function (resolve) {
+        var places = new services.Places();
+        places.keywordSearch(query, function (data, status) {
+          if (status === services.Status.OK && data && data.length) { resolve(data); return; }
+          var geocoder = new services.Geocoder();
+          geocoder.addressSearch(query, function (result, gstatus) {
+            if (gstatus === services.Status.OK && result && result.length) {
+              resolve(result.map(function (r) {
+                return {
+                  _geocoded: true,
+                  place_name: query,
+                  address_name: r.address ? r.address.address_name : '',
+                  road_address_name: r.road_address ? r.road_address.address_name : '',
+                  category_name: '주소 검색',
+                  x: r.x,
+                  y: r.y
+                };
+              }));
+              return;
+            }
+            resolve([]);
+          });
+        }, { size: 5 });
+      });
+    });
+  }
+
+  function catInputs() { return els.catChecks.querySelectorAll('input[type="checkbox"]'); }
+
+  function selectedCats() {
+    var out = [];
+    Array.prototype.forEach.call(catInputs(), function (input) {
+      if (input.checked) out.push(input.value);
+    });
+    return out;
+  }
+
+  function setCats(list) {
+    Array.prototype.forEach.call(catInputs(), function (input) {
+      input.checked = list.indexOf(input.value) !== -1;
+    });
+  }
+
+  function guessKinds(item) {
+    var c = String((item && item.category_name) || '');
+    var cats = [];
+    if (/카페|커피/.test(c)) cats.push('카페');
+    if (/빵|제과|디저트|도넛|베이커리/.test(c)) cats.push('빵·디저트');
+    if (/음식점|한식|중식|일식|양식|국밥|분식|식당|고기|횟집/.test(c)) cats.push('밥집');
+    return cats;
+  }
+
+  function detailTag(item) {
+    var parts = String((item && item.category_name) || '').split('>').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!parts.length) return '';
+    return parts.slice(-2).join('·');
+  }
+
+  function renderSearchResults(list) {
+    els.searchResults.innerHTML = '';
+    if (!list.length) {
+      els.searchNote.textContent = '검색 결과가 없어요. 주소와 좌표를 직접 넣어 주세요.';
+      return;
+    }
+    els.searchNote.textContent = '결과를 누르면 이름·주소·좌표가 자동으로 채워집니다.';
+    list.forEach(function (item) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-item';
+      var sub = item.road_address_name || item.address_name || '';
+      btn.innerHTML = '<b>' + esc(item.place_name) + '</b><span>' + esc(sub)
+        + (item.category_name ? ' · ' + esc(item.category_name) : '') + '</span>';
+      btn.addEventListener('click', function () { applySearchItem(item); });
+      li.appendChild(btn);
+      els.searchResults.appendChild(li);
+    });
+  }
+
+  function applySearchItem(item) {
+    if (item.place_name) els.fName.value = item.place_name;
+    els.fAddress.value = item.road_address_name || item.address_name || '';
+    els.fLat.value = item.y;
+    els.fLng.value = item.x;
+    if (item.id && !item._geocoded) {
+      els.fMaps.value = 'https://place.map.kakao.com/' + item.id;
+    } else {
+      els.fMaps.value = 'https://map.kakao.com/link/search/'
+        + encodeURIComponent(item.place_name + ' ' + (item.road_address_name || item.address_name || ''));
+    }
+    if (!selectedCats().length) {
+      var guess = guessKinds(item);
+      if (guess.length) setCats(guess);
+    }
+    if (!String(els.fCategory.value || '').trim()) els.fCategory.value = detailTag(item);
+    els.searchResults.innerHTML = '';
+    els.searchNote.textContent = '좌표를 채웠어요. 필요하면 아래에서 고쳐 주세요.';
+  }
+
+  function runKakaoSearch() {
+    var query = String(els.fSearch.value || els.fName.value || '').trim();
+    if (!query) {
+      els.searchNote.textContent = '가게 이름이나 주소를 먼저 적어 주세요.';
+      return;
+    }
+    els.btnKakaoSearch.disabled = true;
+    els.searchNote.textContent = '카카오에서 찾는 중…';
+    kakaoSearch(query).then(function (list) {
+      renderSearchResults(list);
+    }).catch(function (err) {
+      els.searchResults.innerHTML = '';
+      els.searchNote.textContent = (err && err.message === 'KAKAO_SDK')
+        ? '카카오 지도를 불러오지 못했어요. 주소와 좌표를 직접 넣어 주세요.'
+        : '카카오 검색을 쓰지 못했어요. 주소와 좌표를 직접 넣어 주세요.';
+    }).then(function () {
+      els.btnKakaoSearch.disabled = false;
+    });
+  }
+
+  function newId(name) {
+    var base = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+    if (!base) base = 'spot';
+    return base + '-' + Date.now().toString(36);
+  }
+
+  function showEditorError(text) {
+    els.editError.hidden = false;
+    els.editError.textContent = text;
+  }
+
+  function openEditor(place) {
+    editingId = place ? place.id : null;
+    els.editTitle.textContent = place ? '맛집 수정' : '맛집 추가';
+    els.editError.hidden = true;
+    els.editError.textContent = '';
+    els.searchResults.innerHTML = '';
+    els.searchNote.textContent = '결과를 누르면 이름·주소·좌표·지도 링크가 자동으로 채워집니다.';
+    els.fName.value = place ? place.name : '';
+    els.fSearch.value = place ? place.name : '';
+    els.fAddress.value = place ? place.address : '';
+    els.fLat.value = place ? String(place.lat) : '';
+    els.fLng.value = place ? String(place.lng) : '';
+    els.fMaps.value = place ? (place.mapsUrl || '') : '';
+    els.fArea.value = place ? place.area : '기장·일광';
+    els.fCategory.value = place ? place.category : '';
+    els.fNote.value = place ? (place.pickNote || '') : '';
+    setCats(place ? (place.cats || []) : []);
+    openDialog(els.editDialog);
+    setTimeout(function () { try { els.fSearch.focus(); } catch (e) {} }, 60);
+  }
+
+  function submitEditor(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!state.dbOnline) {
+      showEditorError('DB에 연결되지 않아 저장할 수 없어요. 잠시 뒤 다시 시도해 주세요.');
+      return;
+    }
+    var name = String(els.fName.value || '').trim();
+    var area = els.fArea.value;
+    var cats = selectedCats();
+    var address = String(els.fAddress.value || '').trim();
+    var lat = parseFloat(els.fLat.value);
+    var lng = parseFloat(els.fLng.value);
+    var category = String(els.fCategory.value || '').trim();
+    var pickNote = String(els.fNote.value || '').trim();
+    var mapsUrl = String(els.fMaps.value || '').trim();
+
+    if (!name) { showEditorError('가게 이름을 넣어 주세요.'); return; }
+    if (!cats.length) { showEditorError('종류를 하나 이상 골라 주세요.'); return; }
+    if (!address) { showEditorError('주소를 넣어 주세요. 카카오로 좌표 찾기를 쓰면 자동으로 채워집니다.'); return; }
+    if (!isFinite(lat) || !isFinite(lng)) { showEditorError('위도·경도를 숫자로 넣어 주세요.'); return; }
+    if (!category) category = cats[0];
+    if (!mapsUrl) mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng;
+
+    var id = editingId || newId(name);
+    els.editError.hidden = true;
+    els.editSave.disabled = true;
+
+    withPin(function (pin) {
+      return rpc('upsert_busan_place', {
+        p_pin: pin, p_id: id, p_name: name, p_area: area, p_category: category,
+        p_cats: cats, p_address: address, p_lat: lat, p_lng: lng,
+        p_maps_url: mapsUrl, p_pick_note: pickNote
+      });
+    }).then(function (row) {
+      var saved = rowToPlace(row);
+      if (!saved.id) {
+        saved = {
+          id: id, name: name, area: area, category: category, cats: cats,
+          address: address, lat: lat, lng: lng, mapsUrl: mapsUrl, pickNote: pickNote,
+          star: 0, memo: '', updatedAt: ''
+        };
+      }
+      var at = indexOfPlace(saved.id);
+      if (at >= 0) state.places[at] = saved;
+      else state.places.push(saved);
+      sortPlaces();
+      cachePlaces(state.places);
+      closeDialog(els.editDialog);
+      state.selectedId = saved.id;
+      renderCards();
+      renderMarkers(true);
+      renderSelected();
+      syncMapCard();
+      toast(editingId ? '수정했어요. 모든 기기에 함께 반영됩니다.' : '추가했어요. 모든 기기에 함께 반영됩니다.');
+    }).catch(function (err) {
+      if (err && err.cancelled) return;
+      showEditorError(errorText(err));
+    }).then(function () {
+      els.editSave.disabled = false;
+    });
+  }
+
+  function askConfirm(text) {
+    return new Promise(function (resolve) {
+      if (confirmResolver) { resolve(false); return; }
+      els.confirmText.textContent = text;
+      confirmResolver = resolve;
+      openDialog(els.confirmDialog);
+    });
+  }
+
+  function closeConfirm(answer) {
+    closeDialog(els.confirmDialog);
+    var r = confirmResolver;
+    confirmResolver = null;
+    if (r) r(!!answer);
+  }
+
+  function deletePlace(place) {
+    if (!state.dbOnline) { toast('DB에 연결되지 않아 삭제할 수 없어요.'); return; }
+    askConfirm('“' + place.name + '”을(를) DB에서 지웁니다. 한 번 지우면 되돌릴 수 없어요.').then(function (yes) {
+      if (!yes) return;
+      withPin(function (pin) {
+        return rpc('delete_busan_place', { p_pin: pin, p_id: place.id });
+      }).then(function (removed) {
+        if (removed !== true) {
+          toast('DB에서 지우지 못했어요. 새로고침 뒤 다시 확인해 주세요.');
+          return;
+        }
+        var at = indexOfPlace(place.id);
+        if (at >= 0) state.places.splice(at, 1);
+        cachePlaces(state.places);
+        if (state.selectedId === place.id) state.selectedId = state.places.length ? state.places[0].id : null;
+        renderCards();
+        renderMarkers(true);
+        renderSelected();
+        syncMapCard();
+        toast('삭제했어요.');
+      }).catch(function (err) {
+        if (err && err.cancelled) return;
+        toast('삭제하지 못했어요. ' + errorText(err));
+      });
+    });
   }
 
   /* ── 3. 지도 ───────────────────────────────────────────────── */
@@ -1807,8 +2660,8 @@
     card.dataset.id = place.id;
     card.style.setProperty('--pin', color);
 
-    var rating = getRating(place.id);
-    var memo = storeGet(memoKey(place.id)) || '';
+    var rating = place.star || 0;
+    var memo = place.memo || '';
     var stars = '';
     for (var n = 1; n <= 5; n++) {
       stars += '<button type="button" class="star-btn' + (n <= rating ? ' on' : '') + '" data-star="' + n
@@ -1824,7 +2677,13 @@
       +       '<span class="tag">' + esc(place.category) + '</span>'
       +     '</div>'
       +   '</div>'
-      +   '<span class="card-index">' + (index < 10 ? '0' + index : String(index)) + '</span>'
+      +   '<div class="card-head-right">'
+      +     '<span class="card-index">' + (index < 10 ? '0' + index : String(index)) + '</span>'
+      +     '<div class="card-tools">'
+      +       '<button type="button" class="mini-btn" data-act="edit" aria-label="' + esc(place.name) + ' 수정">수정</button>'
+      +       '<button type="button" class="mini-btn danger" data-act="delete" aria-label="' + esc(place.name) + ' 삭제">삭제</button>'
+      +     '</div>'
+      +   '</div>'
       + '</div>'
       + '<p class="card-reason">' + esc(place.pickNote) + '</p>'
       + '<p class="card-addr">' + esc(place.address) + '</p>'
@@ -1847,25 +2706,53 @@
       selectPlace(place.id, { from: 'card' });
     });
 
+    card.querySelector('[data-act="edit"]').addEventListener('click', function (e) {
+      e.stopPropagation();
+      openEditor(place);
+    });
+    card.querySelector('[data-act="delete"]').addEventListener('click', function (e) {
+      e.stopPropagation();
+      deletePlace(place);
+    });
+
     var starButtons = card.querySelectorAll('.star-btn');
+    var paint = function (value) {
+      Array.prototype.forEach.call(starButtons, function (b) {
+        b.classList.toggle('on', parseInt(b.getAttribute('data-star'), 10) <= value);
+      });
+    };
     Array.prototype.forEach.call(starButtons, function (btn) {
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
+        if (!state.dbOnline) { toast('DB에 연결되지 않아 별점을 저장할 수 없어요.'); return; }
         var val = parseInt(btn.getAttribute('data-star'), 10);
-        var current = getRating(place.id);
-        var next = (val === current) ? 0 : val;
-        storeSet(starKey(place.id), String(next));
-        Array.prototype.forEach.call(starButtons, function (b) {
-          b.classList.toggle('on', parseInt(b.getAttribute('data-star'), 10) <= next);
+        var prev = place.star || 0;
+        var next = (val === prev) ? 0 : val;
+        paint(next);
+        pushFeedback(place, next, place.memo || '').then(function () {
+          toast(next ? next + '점을 저장했어요.' : '별점을 지웠어요.');
+        }).catch(function (err) {
+          paint(prev);
+          if (err && err.cancelled) return;
+          toast('별점을 저장하지 못했어요. ' + errorText(err));
         });
       });
     });
 
     var input = card.querySelector('.memo-input');
-    var saveMemo = function () {
-      if (!storeSet(memoKey(place.id), input.value)) toast('메모를 저장하지 못했어요 (저장 공간이 막혀 있음)');
-    };
-    input.addEventListener('input', saveMemo);
+    var saveMemo = debounce(function () {
+      if (!state.dbOnline) { toast('DB에 연결되지 않아 메모를 저장할 수 없어요.'); return; }
+      var value = String(input.value || '').trim();
+      if (value === (place.memo || '')) return;
+      pushFeedback(place, place.star || 0, value).then(function () {
+        toast('한줄 메모를 저장했어요.');
+      }).catch(function (err) {
+        if (err && err.cancelled) return;
+        input.value = place.memo || '';
+        toast('메모를 저장하지 못했어요. ' + errorText(err));
+      });
+    }, 900);
+    input.addEventListener('input', function (e) { e.stopPropagation(); saveMemo(); });
     input.addEventListener('click', function (e) { e.stopPropagation(); });
     input.addEventListener('focus', function (e) { e.stopPropagation(); });
 
@@ -1979,31 +2866,43 @@
     });
   }
 
-  function bindDialog() {
-    var dialog = document.getElementById('add-dialog');
-    var openBtn = document.getElementById('btn-add');
+  function bindHelp() {
+    var dialog = document.getElementById('help-dialog');
+    var openBtn = document.getElementById('btn-help');
     var closeBtn = document.getElementById('btn-close-dialog');
-    var copyBtn = document.getElementById('btn-copy-template');
+    openBtn.addEventListener('click', function () { openDialog(dialog); });
+    closeBtn.addEventListener('click', function () { closeDialog(dialog); });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) closeDialog(dialog); });
+  }
 
-    openBtn.addEventListener('click', function () {
-      if (dialog.showModal) dialog.showModal();
-      else toast('GitHub의 places.json 파일에 항목을 추가해 주세요.');
+  function bindPin() {
+    els.pinForm.addEventListener('submit', submitPin);
+    els.pinCancel.addEventListener('click', cancelPin);
+    els.pinDialog.addEventListener('cancel', function (e) { e.preventDefault(); cancelPin(); });
+    els.confirmDialog.addEventListener('cancel', function (e) { e.preventDefault(); closeConfirm(false); });
+    els.btnLock.addEventListener('click', function () {
+      if (getPin()) {
+        forgetPin();
+        toast('이 기기에서 편집을 잠갔어요.');
+        return;
+      }
+      askPin().catch(function () { /* 취소는 조용히 */ });
     });
-    closeBtn.addEventListener('click', function () { if (dialog.close) dialog.close(); });
-    dialog.addEventListener('click', function (e) { if (e.target === dialog && dialog.close) dialog.close(); });
+  }
 
-    copyBtn.addEventListener('click', function () {
-      var code = document.getElementById('template-code').textContent;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(function () {
-          toast('템플릿을 복사했어요. places.json에 붙여 넣으세요.');
-        }, function () {
-          toast('복사가 막혀 있어요. 템플릿을 길게 눌러 복사해 주세요.');
-        });
-      } else {
-        toast('템플릿을 길게 눌러 복사해 주세요.');
+  function bindEditor() {
+    els.btnNew.addEventListener('click', function () { openEditor(null); });
+    els.editForm.addEventListener('submit', submitEditor);
+    els.editCancel.addEventListener('click', function () { closeDialog(els.editDialog); });
+    els.btnKakaoSearch.addEventListener('click', runKakaoSearch);
+    els.fSearch.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runKakaoSearch();
       }
     });
+    els.confirmCancel.addEventListener('click', function () { closeConfirm(false); });
+    els.confirmOk.addEventListener('click', function () { closeConfirm(true); });
   }
 
   function bindMapCard() {
@@ -2012,7 +2911,7 @@
   }
 
   /* ── 6. 시작 ───────────────────────────────────────────────── */
-  function loadPlaces() {
+  function loadStaticPlaces() {
     if (!window.fetch) return Promise.resolve(FALLBACK_PLACES);
     return fetch('./places.json', { cache: 'no-cache' }).then(function (res) {
       if (!res.ok) throw new Error('places.json ' + res.status);
@@ -2020,12 +2919,34 @@
     }).then(function (data) {
       var list = Array.isArray(data) ? data : (data && data.places);
       if (!list || !list.length) throw new Error('places.json 비어 있음');
-      return list.filter(function (p) {
-        return p && p.id && p.name && typeof p.lat === 'number' && typeof p.lng === 'number';
+      return list.map(rowToPlace).filter(function (p) {
+        return p.id && p.name && isFinite(p.lat) && isFinite(p.lng);
       });
     }).catch(function (err) {
       if (window.console && console.info) console.info('[부산 아카이브] places.json을 읽지 못해 내장 목록을 씁니다:', err && err.message);
-      return FALLBACK_PLACES;
+      return FALLBACK_PLACES.map(rowToPlace).map(function (p) {
+        p.star = 0;
+        p.memo = '';
+        return p;
+      });
+    });
+  }
+
+  function loadPlaces() {
+    return fetchPlaces().then(function (list) {
+      lastLoadAt = Date.now();
+      state.dbOnline = true;
+      cachePlaces(list);
+      return list;
+    }).catch(function (err) {
+      state.dbOnline = false;
+      if (window.console && console.info) console.info('[부산 아카이브] DB를 읽지 못해 저장된 목록으로 넘어갑니다:', err && err.message);
+      var cached = readCache();
+      if (cached) return cached;
+      return loadStaticPlaces();
+    }).then(function (list) {
+      renderStatus();
+      return list;
     });
   }
 
@@ -2062,23 +2983,67 @@
       mcMaps: document.getElementById('mc-maps'),
       mcNaver: document.getElementById('mc-naver'),
       mcKakao: document.getElementById('mc-kakao'),
-      mcGoogle: document.getElementById('mc-google')
+      mcGoogle: document.getElementById('mc-google'),
+
+      dbStatus: document.getElementById('db-status'),
+      dbStatusText: document.getElementById('db-status-text'),
+      btnLock: document.getElementById('btn-lock'),
+      btnNew: document.getElementById('btn-new'),
+
+      pinDialog: document.getElementById('pin-dialog'),
+      pinForm: document.getElementById('pin-form'),
+      pinInput: document.getElementById('pin-input'),
+      pinMsg: document.getElementById('pin-msg'),
+      pinSubmit: document.getElementById('pin-submit'),
+      pinCancel: document.getElementById('pin-cancel'),
+
+      editDialog: document.getElementById('edit-dialog'),
+      editForm: document.getElementById('edit-form'),
+      editTitle: document.getElementById('edit-title'),
+      editSave: document.getElementById('edit-save'),
+      editCancel: document.getElementById('edit-cancel'),
+      editError: document.getElementById('edit-error'),
+      fName: document.getElementById('f-name'),
+      fSearch: document.getElementById('f-search'),
+      fAddress: document.getElementById('f-address'),
+      fLat: document.getElementById('f-lat'),
+      fLng: document.getElementById('f-lng'),
+      fMaps: document.getElementById('f-maps'),
+      fArea: document.getElementById('f-area'),
+      fCategory: document.getElementById('f-category'),
+      fNote: document.getElementById('f-note'),
+      catChecks: document.getElementById('cat-checks'),
+      searchResults: document.getElementById('search-results'),
+      searchNote: document.getElementById('search-note'),
+      btnKakaoSearch: document.getElementById('btn-kakao-search'),
+
+      confirmDialog: document.getElementById('confirm-dialog'),
+      confirmText: document.getElementById('confirm-text'),
+      confirmCancel: document.getElementById('confirm-cancel'),
+      confirmOk: document.getElementById('confirm-ok')
     };
 
     bindFilters();
     bindTools();
-    bindDialog();
+    bindHelp();
+    bindPin();
+    bindEditor();
     bindMapCard();
+    renderLock();
+    renderStatus();
     initMap();
 
     loadPlaces().then(function (list) {
-      /* 가나다순: places.json에 나중에 무엇을 더해도 목록·SPOT 번호가 이름순으로 놓입니다. */
-      state.places = list.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-      if (!state.selectedId) state.selectedId = list[0] ? list[0].id : null;
+      /* 가나다순: DB에 나중에 무엇을 더해도 목록·SPOT 번호가 이름순으로 놓입니다. */
+      state.places = list.slice().sort(byName);
+      if (!state.selectedId) state.selectedId = state.places[0] ? state.places[0].id : null;
       renderCards();
       renderMarkers(true);
       renderSelected();
     });
+
+    document.addEventListener('visibilitychange', maybeRefresh);
+    window.addEventListener('online', function () { refreshFromDb(true); });
 
     registerServiceWorker();
   }
