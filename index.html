@@ -899,7 +899,7 @@
 
       <div class="map-selected" id="map-selected" hidden>
         <h2 class="sel-name" id="sel-name">베이커리와이</h2>
-        <p class="sel-kicker" id="sel-badge"><span>기장·일광</span><span>빵집</span></p>
+        <p class="sel-kicker" id="sel-badge"><span>기장군</span><span>빵집</span></p>
         <p class="sel-note" id="sel-note"></p>
         <p class="sel-addr" id="sel-addr">부산 기장군 일광읍 해빛3로 109</p>
         <div class="sel-actions">
@@ -932,11 +932,6 @@
         </div>
         <div class="filter-strip" id="filter-strip" role="group" aria-label="지역 필터">
           <button type="button" class="chip active" data-area="all">지역 전체</button>
-          <button type="button" class="chip" data-area="기장·일광">기장·일광</button>
-          <button type="button" class="chip" data-area="정관">정관</button>
-          <button type="button" class="chip" data-area="금정·동래">금정·동래</button>
-          <button type="button" class="chip" data-area="해운대·수영">해운대·수영</button>
-          <button type="button" class="chip" data-area="기타 부산">기타 부산</button>
         </div>
         <div class="filter-strip" id="cat-strip" role="group" aria-label="종류 필터">
           <button type="button" class="chip chip-cat active" data-cat="all">종류 전체</button>
@@ -1028,11 +1023,23 @@
         <div class="field">
           <label for="f-area">지역</label>
           <select id="f-area">
-            <option>기장·일광</option>
-            <option>정관</option>
-            <option>금정·동래</option>
-            <option>해운대·수영</option>
-            <option>기타 부산</option>
+            <option>강서구</option>
+            <option>금정구</option>
+            <option>기장군</option>
+            <option>남구</option>
+            <option>동구</option>
+            <option>동래구</option>
+            <option>부산진구</option>
+            <option>북구</option>
+            <option>사상구</option>
+            <option>사하구</option>
+            <option>서구</option>
+            <option>수영구</option>
+            <option>연제구</option>
+            <option>영도구</option>
+            <option>중구</option>
+            <option>해운대구</option>
+            <option>기타</option>
           </select>
         </div>
         <div class="field">
@@ -1078,6 +1085,31 @@
 (function () {
   'use strict';
 
+  /* ── 지역: 부산 16개 구·군 ────────────────────────────────────
+     주소에 구·군 이름이 있으면 그 값으로, 없으면 '기타'로 나눕니다. */
+  var BUSAN_DISTRICTS = ['강서구', '금정구', '기장군', '남구', '동구', '동래구', '부산진구',
+    '북구', '사상구', '사하구', '서구', '수영구', '연제구', '영도구', '중구', '해운대구'];
+  var AREA_ALL = 'all';
+  var AREA_ETC = '기타';
+
+  /* 긴 이름(부산진구)부터 대조하고, 구·군 이름 뒤에 다른 글자가 붙은 경우는
+     걸러 '구' 한 글자만 보고 잘못 잡히지 않게 합니다. */
+  var DISTRICT_RE = new RegExp('(?:^|[\\s(,])(?:부산(?:광역시|시)?\\s*)?('
+    + BUSAN_DISTRICTS.slice().sort(function (a, b) { return b.length - a.length; }).join('|')
+    + ')(?![가-힣])');
+
+  function extractBusanDistrict(address, fallbackArea) {
+    var found = DISTRICT_RE.exec(String(address || ''));
+    if (found && found[1]) return found[1];
+    var fallback = String(fallbackArea || '').trim();
+    if (BUSAN_DISTRICTS.indexOf(fallback) !== -1) return fallback;
+    /* 예전 5개 묶음 라벨은 주소에서 구·군을 찾지 못했을 때만 느슬하게 살립니다. */
+    if (fallback === '기장·일광' || fallback === '정관') return '기장군';
+    if (fallback === '금정·동래') return '금정구';
+    if (fallback === '해운대·수영') return '해운대구';
+    return AREA_ETC;
+  }
+
   /* ── 1. 데이터 ───────────────────────────────────────────────
      원본은 places.json 입니다. 아래 FALLBACK_PLACES는 places.json을
      읽지 못했을 때(오프라인 첫 실행, file://로 열 때) 쓰는 사본입니다.
@@ -1086,7 +1118,7 @@
     {
       "id": "gaehwa-oncheonjang",
       "name": "개화",
-      "area": "금정·동래",
+      "area": "금정구",
       "category": "중식·만두",
       "cats": [
         "밥집"
@@ -1100,7 +1132,7 @@
     {
       "id": "lazymoment-oncheoncheon",
       "name": "레이지모먼트 커피스탠드",
-      "area": "금정·동래",
+      "area": "동래구",
       "category": "스페셜티 카페",
       "cats": [
         "카페"
@@ -1114,7 +1146,7 @@
     {
       "id": "momos-yeongdo",
       "name": "모모스 로스터리 & 커피바 (영도)",
-      "area": "기타 부산",
+      "area": "영도구",
       "category": "스페셜티 카페",
       "cats": [
         "카페"
@@ -1128,7 +1160,7 @@
     {
       "id": "momos-marinecity",
       "name": "모모스 마린시티점",
-      "area": "해운대·수영",
+      "area": "해운대구",
       "category": "스페셜티 카페",
       "cats": [
         "카페"
@@ -1142,7 +1174,7 @@
     {
       "id": "momos-oncheon",
       "name": "모모스커피 본점 (온천장)",
-      "area": "금정·동래",
+      "area": "금정구",
       "category": "스페셜티 카페",
       "cats": [
         "카페"
@@ -1156,7 +1188,7 @@
     {
       "id": "bakery-y-ilgwang",
       "name": "베이커리와이",
-      "area": "기장·일광",
+      "area": "기장군",
       "category": "빵집",
       "cats": [
         "빵·디저트"
@@ -1170,7 +1202,7 @@
     {
       "id": "sonson-jeonggwan",
       "name": "손손도너츠 (손손도나쓰)",
-      "area": "정관",
+      "area": "기장군",
       "category": "디저트·도넛",
       "cats": [
         "빵·디저트"
@@ -1184,7 +1216,7 @@
     {
       "id": "surim-geumgang",
       "name": "수림식당 본점",
-      "area": "금정·동래",
+      "area": "금정구",
       "category": "중식·면",
       "cats": [
         "밥집"
@@ -1198,7 +1230,7 @@
     {
       "id": "sum-of-sets-jeonggwan",
       "name": "썸오브셋 커피",
-      "area": "정관",
+      "area": "기장군",
       "category": "카페·핸드드립",
       "cats": [
         "카페"
@@ -1212,7 +1244,7 @@
     {
       "id": "joa-dongnae",
       "name": "좋아중식당",
-      "area": "금정·동래",
+      "area": "동래구",
       "category": "중식",
       "cats": [
         "밥집"
@@ -1226,7 +1258,7 @@
     {
       "id": "chilamsagye-gijang",
       "name": "칠암사계",
-      "area": "기장·일광",
+      "area": "기장군",
       "category": "베이커리 카페",
       "cats": [
         "카페",
@@ -1241,7 +1273,7 @@
     {
       "id": "cospir",
       "name": "코스피어",
-      "area": "금정·동래",
+      "area": "금정구",
       "category": "스페셜티 카페",
       "cats": [
         "카페"
@@ -1255,7 +1287,7 @@
     {
       "id": "kurumi-myeongnyun",
       "name": "쿠루미제과",
-      "area": "금정·동래",
+      "area": "동래구",
       "category": "디저트·빵집",
       "cats": [
         "빵·디저트"
@@ -1374,6 +1406,7 @@
   var pinResolver = null;
   var confirmResolver = null;
   var editingId = null;
+  var areaPickedByUser = false;
   var kakaoServicesPromise = null;
   var lastLoadAt = 0;
 
@@ -1432,10 +1465,10 @@
     var maps = row.maps_url != null ? row.maps_url : row.mapsUrl;
     var note = row.pick_note != null ? row.pick_note : row.pickNote;
     var updated = row.updated_at != null ? row.updated_at : row.updatedAt;
-    return {
+    var place = {
       id: String(row.id || ''),
       name: String(row.name || ''),
-      area: String(row.area || '기타 부산'),
+      area: String(row.area || ''),
       category: String(row.category || ''),
       cats: Array.isArray(row.cats) ? row.cats.slice() : [],
       address: String(row.address || ''),
@@ -1447,6 +1480,9 @@
       memo: String(row.memo || ''),
       updatedAt: String(updated || '')
     };
+    /* 예전 5개 묶음 라벨('금정·동래', '정관' 등)은 주소에서 구·군을 읽어 바로잡습니다. */
+    place.area = extractBusanDistrict(place.address, place.area);
+    return place;
   }
 
   function fetchPlaces() {
@@ -1738,6 +1774,21 @@
     });
   }
 
+  /* 지역 선택칸을 구·군 값에 맞춥니다. 목록에 없는 값이면 '기타'. */
+  function setAreaSelect(area) {
+    if (!els.fArea) return;
+    var value = BUSAN_DISTRICTS.indexOf(String(area || '')) !== -1 ? String(area) : AREA_ETC;
+    els.fArea.value = value;
+  }
+
+  /* 주소에서 구·군을 읽어 지역을 조용히 바꿔 줍니다.
+     사용자가 지역을 직접 고른 뒤에는 그 선택을 덮어쓰지 않습니다. */
+  function applyAreaFromAddress(address) {
+    if (areaPickedByUser) return;
+    var district = extractBusanDistrict(address, '');
+    if (district && district !== AREA_ETC) setAreaSelect(district);
+  }
+
   /* 주소만 적고 검색 결과를 고르지 않았을 때 좌표를 조용히 찾아 준다. 실패하면 null. */
   function resolveAddressCoords(address) {
     var query = String(address || '').trim();
@@ -1824,6 +1875,9 @@
       els.fMaps.value = 'https://map.kakao.com/link/search/'
         + encodeURIComponent(item.place_name + ' ' + (item.road_address_name || item.address_name || ''));
     }
+    /* 주소에서 구·군을 읽어 지역을 바로 맞춥니다. */
+    areaPickedByUser = false;
+    applyAreaFromAddress(els.fAddress.value);
     if (!selectedCats().length) {
       var guess = guessKinds(item);
       if (guess.length) setCats(guess);
@@ -1866,6 +1920,7 @@
 
   function openEditor(place) {
     editingId = place ? place.id : null;
+    areaPickedByUser = false;
     els.editTitle.textContent = place ? '맛집 수정' : '맛집 추가';
     els.editError.hidden = true;
     els.editError.textContent = '';
@@ -1877,7 +1932,7 @@
     els.fLat.value = place ? String(place.lat) : '';
     els.fLng.value = place ? String(place.lng) : '';
     els.fMaps.value = place ? (place.mapsUrl || '') : '';
-    els.fArea.value = place ? place.area : '기장·일광';
+    setAreaSelect(place ? place.area : '기장군');
     els.fCategory.value = place ? place.category : '';
     els.fNote.value = place ? (place.pickNote || '') : '';
     setCats(place ? (place.cats || []) : []);
@@ -2585,6 +2640,7 @@
   }
 
   function renderCards() {
+    renderAreaFilter();
     var list = filteredPlaces();
     var frag = document.createDocumentFragment();
 
@@ -2617,7 +2673,42 @@
   }
 
   /* ── 5. 필터 · 컨트롤 ──────────────────────────────────────── */
+  /* 지역 칩은 지금 목록에 있는 구·군만 보여 줍니다(가나다순).
+     보던 지역의 픽이 모두 사라지면 전체로 돌아갑니다. */
+  function renderAreaFilter() {
+    var strip = document.getElementById('filter-strip');
+    if (!strip) return;
+    var counts = {};
+    state.places.forEach(function (p) {
+      var a = p.area || AREA_ETC;
+      counts[a] = (counts[a] || 0) + 1;
+    });
+    var areas = Object.keys(counts).filter(function (a) { return counts[a] > 0; })
+      .sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    if (state.area !== AREA_ALL && areas.indexOf(state.area) === -1) state.area = AREA_ALL;
+
+    var key = areas.join('|');
+    if (strip.getAttribute('data-area-key') !== key) {
+      strip.setAttribute('data-area-key', key);
+      strip.innerHTML = '';
+      var chips = [{ area: AREA_ALL, label: '지역 전체' }];
+      areas.forEach(function (a) { chips.push({ area: a, label: a }); });
+      chips.forEach(function (c) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.setAttribute('data-area', c.area);
+        btn.textContent = c.label;
+        strip.appendChild(btn);
+      });
+    }
+    Array.prototype.forEach.call(strip.querySelectorAll('.chip'), function (c) {
+      c.classList.toggle('active', c.getAttribute('data-area') === state.area);
+    });
+  }
+
   function applyFilters(fit) {
+    renderAreaFilter();
     var list = filteredPlaces();
     var stillVisible = false;
     for (var i = 0; i < list.length; i++) {
@@ -2721,6 +2812,8 @@
     els.editForm.addEventListener('submit', submitEditor);
     els.editCancel.addEventListener('click', function () { closeDialog(els.editDialog); });
     els.btnKakaoSearch.addEventListener('click', runKakaoSearch);
+    els.fAddress.addEventListener('input', function () { applyAreaFromAddress(els.fAddress.value); });
+    els.fArea.addEventListener('change', function () { areaPickedByUser = true; });
     els.fSearch.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();

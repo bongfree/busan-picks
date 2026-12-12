@@ -2,7 +2,7 @@
   {
     "id": "gaehwa-oncheonjang",
     "name": "개화",
-    "area": "금정·동래",
+    "area": "금정구",
     "category": "중식·만두",
     "cats": [
       "밥집"
@@ -16,7 +16,7 @@
   {
     "id": "lazymoment-oncheoncheon",
     "name": "레이지모먼트 커피스탠드",
-    "area": "금정·동래",
+    "area": "동래구",
     "category": "스페셜티 카페",
     "cats": [
       "카페"
@@ -30,7 +30,7 @@
   {
     "id": "momos-yeongdo",
     "name": "모모스 로스터리 & 커피바 (영도)",
-    "area": "기타 부산",
+    "area": "영도구",
     "category": "스페셜티 카페",
     "cats": [
       "카페"
@@ -44,7 +44,7 @@
   {
     "id": "momos-marinecity",
     "name": "모모스 마린시티점",
-    "area": "해운대·수영",
+    "area": "해운대구",
     "category": "스페셜티 카페",
     "cats": [
       "카페"
@@ -58,7 +58,7 @@
   {
     "id": "momos-oncheon",
     "name": "모모스커피 본점 (온천장)",
-    "area": "금정·동래",
+    "area": "금정구",
     "category": "스페셜티 카페",
     "cats": [
       "카페"
@@ -72,7 +72,7 @@
   {
     "id": "bakery-y-ilgwang",
     "name": "베이커리와이",
-    "area": "기장·일광",
+    "area": "기장군",
     "category": "빵집",
     "cats": [
       "빵·디저트"
@@ -86,7 +86,7 @@
   {
     "id": "sonson-jeonggwan",
     "name": "손손도너츠 (손손도나쓰)",
-    "area": "정관",
+    "area": "기장군",
     "category": "디저트·도넛",
     "cats": [
       "빵·디저트"
@@ -100,7 +100,7 @@
   {
     "id": "surim-geumgang",
     "name": "수림식당 본점",
-    "area": "금정·동래",
+    "area": "금정구",
     "category": "중식·면",
     "cats": [
       "밥집"
@@ -114,7 +114,7 @@
   {
     "id": "sum-of-sets-jeonggwan",
     "name": "썸오브셋 커피",
-    "area": "정관",
+    "area": "기장군",
     "category": "카페·핸드드립",
     "cats": [
       "카페"
@@ -128,7 +128,7 @@
   {
     "id": "joa-dongnae",
     "name": "좋아중식당",
-    "area": "금정·동래",
+    "area": "동래구",
     "category": "중식",
     "cats": [
       "밥집"
@@ -142,7 +142,7 @@
   {
     "id": "chilamsagye-gijang",
     "name": "칠암사계",
-    "area": "기장·일광",
+    "area": "기장군",
     "category": "베이커리 카페",
     "cats": [
       "카페",
@@ -157,7 +157,7 @@
   {
     "id": "cospir",
     "name": "코스피어",
-    "area": "금정·동래",
+    "area": "금정구",
     "category": "스페셜티 카페",
     "cats": [
       "카페"
@@ -171,7 +171,7 @@
   {
     "id": "kurumi-myeongnyun",
     "name": "쿠루미제과",
-    "area": "금정·동래",
+    "area": "동래구",
     "category": "디저트·빵집",
     "cats": [
       "빵·디저트"
