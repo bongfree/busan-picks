@@ -1,9 +1,9 @@
-/* 부산 나의 픽 지도 — Service Worker
+/* 부산 맛집 아카이브 — Service Worker
    앱 껍데기(shell)는 미리 캐시하고, 페이지·목록은 네트워크 우선으로 받아
    새 버전이 배포되면 다음 실행에서 바로 반영되게 합니다. */
 'use strict';
 
-var VERSION = 'busan-picks-v2';
+var VERSION = 'busan-picks-v3';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 

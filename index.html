@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>부산 나의 픽 지도</title>
-<meta name="description" content="기봉 님의 부산 아카이브 — 단골 카페, 빵집, 밥집 12곳을 지도에서 한눈에. 별점과 한줄 메모를 남겨 두세요.">
+<title>부산 맛집 아카이브</title>
+<meta name="description" content="부산 맛집 아카이브 — 단골 카페, 빵집, 밥집 12곳을 지도에서 한눈에. 별점과 한줄 메모를 남겨 두세요.">
 
 <!-- PWA -->
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151311" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1D4ED8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B111A" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="부산 내픽">
+<meta name="apple-mobile-web-app-title" content="부산 아카이브">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -24,43 +24,55 @@
   :root {
     color-scheme: light dark;
 
-    --bg: #FAF7F2;
-    --paper: #FFFDF9;
+    /* 오션 블루 · 슬레이트 — 촬영감독의 부산 아카이브 */
+    --bg: #F6F9FC;
+    --paper: #FFFFFF;
     --surface: #FFFFFF;
-    --surface-2: #F2ECE1;
-    --ink: #1F1A17;
-    --muted: #6E6259;
-    --line: #E7DED1;
-    --accent: #C84B31;
-    --accent-soft: #FCECE8;
-    --gold: #D9822B;
-    --cafe: #A96C33;
-    --bakery: #C84B31;
-    --meal: #2D6A4F;
-    --shadow: 0 10px 30px rgba(31, 26, 23, 0.08);
-    --shadow-sm: 0 2px 8px rgba(31, 26, 23, 0.05);
-    --radius: 16px;
+    --surface-2: #EDF2F8;
+    --ink: #0F172A;
+    --muted: #526075;
+    --line: #DCE5F0;
+    --line-strong: #C6D5E6;
+    --accent: #1D4ED8;
+    --accent-soft: #E8F0FE;
+    --accent-solid: #1D4ED8;
+    --on-accent: #FFFFFF;
+    --on-pin: #FFFFFF;
+    --gold: #B4761A;
+    --star-off: #BFCFE2;
+    --cafe: #1D4ED8;
+    --bakery: #0284C7;
+    --meal: #0F766E;
+    --shadow: 0 20px 44px -30px rgba(15, 23, 42, 0.5), 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-sm: 0 10px 24px -20px rgba(15, 23, 42, 0.55), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sel: 0 16px 32px -24px rgba(15, 23, 42, 0.55);
+    --radius: 14px;
     --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-    --font-serif: "Nanum Myeongjo", "AppleMyungjo", "Apple SD Gothic Neo", Georgia, serif;
     --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #151311;
-      --paper: #1E1A17;
-      --surface: #1F1B18;
-      --surface-2: #2A2420;
-      --ink: #F5EFE6;
-      --muted: #A89B8E;
-      --line: #342D27;
-      --accent: #E8704F;
-      --accent-soft: #36201B;
-      --gold: #F0A351;
-      --cafe: #D79A5B;
-      --bakery: #E8704F;
-      --meal: #52B788;
-      --shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --bg: #0B111A;
+      --paper: #121B28;
+      --surface: #121B28;
+      --surface-2: #1A2536;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --line: #243247;
+      --line-strong: #33445F;
+      --accent: #60A5FA;
+      --accent-soft: #172554;
+      --accent-solid: #2563EB;
+      --on-accent: #FFFFFF;
+      --on-pin: #08101B;
+      --gold: #F0B45C;
+      --star-off: #36445E;
+      --cafe: #60A5FA;
+      --bakery: #38BDF8;
+      --meal: #2DD4BF;
+      --shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-sm: 0 10px 24px -18px rgba(0, 0, 0, 0.7);
+      --shadow-sel: 0 16px 32px -22px rgba(0, 0, 0, 0.7);
     }
   }
 
@@ -87,8 +99,18 @@
 
   /* ── 머리말 ───────────────────────────────── */
   .site-head {
-    padding-bottom: 14px;
-    border-bottom: 2px solid var(--ink);
+    position: relative;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--line);
+  }
+  .site-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 56px;
+    height: 2px;
+    background: var(--accent);
   }
   .head-row {
     display: flex;
@@ -101,41 +123,62 @@
     align-items: center;
     gap: 8px;
     font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.14em;
+    font-size: 10px;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     font-weight: 700;
     color: var(--accent);
   }
   .kicker::before {
     content: "";
-    width: 22px;
-    height: 2px;
+    width: 6px;
+    height: 6px;
     background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
   h1 {
-    margin: 9px 0 0;
-    font-family: var(--font-serif);
-    font-size: clamp(26px, 7.4vw, 38px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
+    margin: 11px 0 0;
+    font-size: clamp(27px, 7.4vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
   }
   .sub {
-    margin: 7px 0 0;
+    margin: 8px 0 0;
     font-size: 13px;
     color: var(--muted);
-    line-height: 1.55;
+    line-height: 1.6;
+    max-width: 54ch;
+  }
+  .sub strong { color: var(--ink); font-weight: 700; }
+  .head-meta {
+    margin-top: 11px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 9.6px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .head-meta span { display: inline-flex; align-items: center; }
+  .head-meta span + span::before {
+    content: "/";
+    margin: 0 8px;
+    color: var(--muted);
+    opacity: 0.4;
   }
   .count-pill {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    padding: 5px 11px;
-    border-radius: 999px;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 6px;
     background: var(--accent-soft);
-    border: 1px solid var(--accent);
+    border: 1px solid var(--line-strong);
     color: var(--accent);
     white-space: nowrap;
   }
@@ -165,9 +208,40 @@
     box-shadow: var(--shadow);
     overflow: hidden;
   }
+  /* 모니터·슬레이트 느낌의 얇은 머리 띠 */
+  .panel-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 13px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    font-family: var(--font-mono);
+    font-size: 9.4px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pb-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .pb-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .pb-meta { color: var(--accent); font-weight: 700; }
+
   .map-frame-wrap {
     position: relative;
-    height: clamp(230px, 44vh, 380px);
+    height: clamp(205px, 40vh, 340px);
     background: var(--surface-2);
   }
   #map { width: 100%; height: 100%; z-index: 1; background: var(--surface-2); }
@@ -187,7 +261,7 @@
       position: sticky;
       top: 14px;
     }
-    .map-frame-wrap { height: clamp(320px, 52vh, 540px); }
+    .map-frame-wrap { height: clamp(300px, 48vh, 500px); }
   }
 
   .map-tools {
@@ -203,26 +277,26 @@
     align-items: center;
     gap: 5px;
     padding: 8px 12px;
-    border-radius: 999px;
+    border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--paper);
     color: var(--ink);
     font-size: 12px;
     font-weight: 700;
-    box-shadow: 0 3px 10px rgba(31, 26, 23, 0.16);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
   }
   .tool-btn:active { transform: translateY(1px); }
   .tool-btn[disabled] { opacity: 0.6; cursor: progress; }
   .tool-dot {
-    width: 8px; height: 8px; border-radius: 999px;
-    background: #2F6FEB;
-    box-shadow: 0 0 0 3px rgba(47, 111, 235, 0.18);
+    width: 7px; height: 7px; border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
   /* 선택한 곳 */
   .map-selected {
-    padding: 14px 16px 15px;
+    padding: 13px 16px 15px;
     border-top: 1px solid var(--line);
     display: flex;
     flex-direction: column;
@@ -230,17 +304,22 @@
   }
   .sel-kicker {
     font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
+    font-size: 9.6px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--pin, var(--accent));
     font-weight: 700;
   }
+  .sel-kicker::before {
+    content: "LOC. ";
+    opacity: 0.65;
+  }
   .sel-name {
     margin: 0;
-    font-family: var(--font-serif);
     font-size: 19px;
+    font-weight: 800;
     line-height: 1.28;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   .sel-addr {
     margin: 2px 0 0;
@@ -259,7 +338,7 @@
     justify-content: center;
     gap: 5px;
     padding: 8px 12px;
-    border-radius: 9px;
+    border-radius: 8px;
     font-size: 12.5px;
     font-weight: 700;
     text-decoration: none;
@@ -270,9 +349,10 @@
     white-space: nowrap;
   }
   .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #FFFFFF;
+    background: var(--accent-solid);
+    border-color: var(--accent-solid);
+    color: var(--on-accent);
+    box-shadow: 0 8px 18px -12px var(--accent);
   }
   .btn:active { transform: translateY(1px); }
 
@@ -280,9 +360,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 14px;
-    padding: 10px 16px 12px;
-    border-top: 1px dashed var(--line);
-    font-size: 11.5px;
+    padding: 9px 16px 11px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 11px;
     color: var(--muted);
   }
   .legend-item {
@@ -293,15 +374,15 @@
   }
   .legend-item.off { opacity: 0.35; }
   .legend-dot {
-    width: 9px; height: 9px; border-radius: 999px;
+    width: 7px; height: 7px;
+    border-radius: 2px;
     background: var(--c);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
   }
   .legend-num {
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--ink);
-    opacity: 0.65;
+    opacity: 0.6;
   }
 
   /* ── 목록 ─────────────────────────────────── */
@@ -318,9 +399,9 @@
     display: flex;
     flex-direction: column;
     gap: 7px;
-    padding: 8px 0 9px;
+    padding: 9px 0 10px;
     background: var(--bg);
-    box-shadow: 0 6px 12px -10px rgba(31, 26, 23, 0.45);
+    box-shadow: 0 1px 0 var(--line);
   }
   .filter-strip {
     display: flex;
@@ -329,12 +410,14 @@
     padding-bottom: 2px;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 16px), transparent 100%);
   }
   .filter-strip::-webkit-scrollbar { display: none; }
   .chip {
     flex: 0 0 auto;
     padding: 6px 12px;
-    border-radius: 999px;
+    border-radius: 7px;
     border: 1px solid var(--line);
     background: var(--paper);
     color: var(--muted);
@@ -350,33 +433,46 @@
   }
   /* 다크 모드에서 OSM 타일을 어둡게 반전 */
   @media (prefers-color-scheme: dark) {
-    .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.86) saturate(0.7); }
-    .leaflet-container { background: #10100f; }
+    .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.88) saturate(0.65); }
+    .leaflet-container { background: #0B111A; }
   }
-  .chip-cat[data-cat="카페"].active { background: var(--cafe); border-color: var(--cafe); color: #FFFFFF; }
-  .chip-cat[data-cat="빵·디저트"].active { background: var(--bakery); border-color: var(--bakery); color: #FFFFFF; }
-  .chip-cat[data-cat="밥집"].active { background: var(--meal); border-color: var(--meal); color: #FFFFFF; }
+  .chip-cat[data-cat="카페"].active { background: var(--cafe); border-color: var(--cafe); color: var(--on-pin); }
+  .chip-cat[data-cat="빵·디저트"].active { background: var(--bakery); border-color: var(--bakery); color: var(--on-pin); }
+  .chip-cat[data-cat="밥집"].active { background: var(--meal); border-color: var(--meal); color: var(--on-pin); }
 
   .list-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
+    gap: 3px 10px;
     font-size: 12px;
     color: var(--muted);
   }
+  .lh-kicker {
+    font-family: var(--font-mono);
+    font-size: 9.6px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--accent);
+  }
   .list-head strong { color: var(--ink); font-size: 13px; }
-  .list-head .hint { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; }
+  .list-head .hint {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
 
-  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .cards { display: flex; flex-direction: column; gap: 9px; }
 
   .place-card {
     position: relative;
     overflow: hidden;
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 14px 15px 12px 18px;
+    border-radius: 12px;
+    padding: 13px 14px 11px 17px;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
     transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
@@ -385,12 +481,12 @@
     content: "";
     position: absolute;
     left: 0; top: 0; bottom: 0;
-    width: 4px;
+    width: 3px;
     background: var(--pin, var(--accent));
   }
   .place-card.selected {
     border-color: var(--pin, var(--accent));
-    box-shadow: 0 12px 26px -12px rgba(31, 26, 23, 0.45);
+    box-shadow: var(--shadow-sel);
     transform: translateY(-1px);
   }
   .card-head {
@@ -401,39 +497,53 @@
   }
   .card-name {
     margin: 0;
-    font-family: var(--font-serif);
     font-size: 16.5px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     line-height: 1.3;
   }
   .card-index {
     flex: 0 0 auto;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 9.4px;
+    letter-spacing: 0.1em;
     color: var(--muted);
-    opacity: 0.7;
+    opacity: 0.75;
     padding-top: 3px;
   }
+  .card-index::before { content: "SPOT "; opacity: 0.7; }
   .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .tag {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 5px;
+    padding: 2px 6px;
+    border-radius: 4px;
     background: var(--surface-2);
     color: var(--muted);
   }
-  .tag.area { color: var(--pin, var(--accent)); background: transparent; border: 1px solid var(--pin, var(--accent)); }
+  .tag.area {
+    color: var(--pin, var(--accent));
+    background: transparent;
+    border: 1px solid var(--pin, var(--accent));
+    border-color: color-mix(in srgb, var(--pin, var(--accent)) 42%, transparent);
+  }
+  .tag.area::before {
+    content: "LOC. ";
+    font-family: var(--font-mono);
+    font-size: 9.4px;
+    letter-spacing: 0.06em;
+    opacity: 0.75;
+  }
   .card-reason {
-    margin: 9px 0 0;
+    margin: 8px 0 0;
     font-size: 13.5px;
     line-height: 1.5;
     color: var(--ink);
   }
   .card-addr {
     margin: 4px 0 0;
-    font-size: 12px;
+    font-size: 11.5px;
+    line-height: 1.45;
     color: var(--muted);
   }
   .card-links {
@@ -446,7 +556,7 @@
     font-size: 11.5px;
     font-weight: 700;
     padding: 5px 9px;
-    border-radius: 7px;
+    border-radius: 6px;
     border: 1px solid var(--line);
     background: var(--surface-2);
     color: var(--ink);
@@ -455,13 +565,13 @@
   .mini-link.primary {
     background: var(--pin, var(--accent));
     border-color: var(--pin, var(--accent));
-    color: #FFFFFF;
+    color: var(--on-pin);
   }
 
   .card-footer {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px dashed var(--line);
+    border-top: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -478,25 +588,22 @@
     background: none;
     border: 0;
     padding: 1px 3px;
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1;
-    color: rgba(110, 98, 89, 0.26);
+    color: var(--star-off);
     cursor: pointer;
-  }
-  @media (prefers-color-scheme: dark) {
-    .star-btn { color: rgba(200, 186, 170, 0.28); }
   }
   .star-btn.on { color: var(--gold); }
   .memo-input {
     width: 100%;
     padding: 8px 10px;
-    border-radius: 8px;
+    border-radius: 7px;
     border: 1px solid var(--line);
     background: var(--bg);
     color: var(--ink);
     font-size: 12.5px;
   }
-  .memo-input::placeholder { color: var(--muted); opacity: 0.85; }
+  .memo-input::placeholder { color: var(--muted); opacity: 0.8; }
   .memo-input:focus, .chip:focus-visible, .btn:focus-visible, .tool-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
@@ -504,8 +611,8 @@
 
   .empty-card {
     padding: 22px 16px;
-    border: 1px dashed var(--line);
-    border-radius: 14px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
     background: var(--paper);
     text-align: center;
     font-size: 13px;
@@ -517,8 +624,8 @@
   .add-box {
     margin-top: 2px;
     padding: 16px;
-    border: 1.5px dashed var(--line);
-    border-radius: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
     background: var(--surface-2);
     text-align: center;
   }
@@ -528,11 +635,20 @@
     line-height: 1.65;
     color: var(--muted);
   }
+  .add-box code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
   .site-foot {
     margin: 6px 0 0;
     padding-top: 12px;
     border-top: 1px solid var(--line);
-    font-size: 11px;
+    font-size: 10.5px;
     line-height: 1.7;
     color: var(--muted);
   }
@@ -543,9 +659,9 @@
   .leaflet-popup-content-wrapper {
     background: var(--paper);
     color: var(--ink);
-    border-radius: 13px;
+    border-radius: 12px;
     border: 1px solid var(--line);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.4);
   }
   .leaflet-popup-tip { background: var(--paper); border: 1px solid var(--line); }
   .leaflet-container a.leaflet-popup-close-button { color: var(--muted); padding: 6px 6px 0 0; }
@@ -553,15 +669,17 @@
   .pp-kicker {
     margin: 0 0 2px;
     font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    color: var(--accent);
+    font-size: 9.4px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pin, var(--accent));
     font-weight: 700;
   }
   .pp-name {
     margin: 0 0 5px;
-    font-family: var(--font-serif);
     font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     line-height: 1.3;
     color: var(--ink);
   }
@@ -573,22 +691,22 @@
     font-weight: 700;
     padding: 7px 6px;
     text-align: center;
-    border-radius: 7px;
+    border-radius: 6px;
     border: 1px solid var(--line);
     background: var(--surface-2);
     color: var(--ink);
     text-decoration: none;
   }
-  .pp-link.primary { grid-column: 1 / -1; background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .pp-link.primary { grid-column: 1 / -1; background: var(--accent-solid); border-color: var(--accent-solid); color: var(--on-accent); }
   .leaflet-control-attribution {
-    background: rgba(255, 253, 249, 0.86) !important;
-    color: #6E6259 !important;
+    background: rgba(255, 255, 255, 0.86) !important;
+    color: #526075 !important;
     font-size: 9.5px !important;
   }
-  .leaflet-control-attribution a { color: #6E6259 !important; }
+  .leaflet-control-attribution a { color: #526075 !important; }
   @media (prefers-color-scheme: dark) {
-    .leaflet-control-attribution { background: rgba(24, 20, 18, 0.82) !important; color: #A89B8E !important; }
-    .leaflet-control-attribution a { color: #A89B8E !important; }
+    .leaflet-control-attribution { background: rgba(18, 27, 40, 0.85) !important; color: #94A3B8 !important; }
+    .leaflet-control-attribution a { color: #94A3B8 !important; }
   }
   .leaflet-bar a {
     background: var(--paper);
@@ -602,7 +720,7 @@
     display: block;
     transform-origin: 50% 100%;
     transition: transform 0.16s ease;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+    filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.32));
   }
   .pick-marker.sel svg { transform: scale(1.16); }
   .me-marker { background: none; border: 0; }
@@ -610,9 +728,9 @@
     display: block;
     width: 18px; height: 18px;
     border-radius: 999px;
-    background: #2F6FEB;
+    background: var(--accent-solid);
     border: 3px solid #FFFFFF;
-    box-shadow: 0 0 0 2px rgba(47, 111, 235, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
   }
 
   /* ── 카카오맵 핀 / 지도 위 카드 ───────────── */
@@ -624,7 +742,7 @@
     background: none;
     line-height: 0;
     cursor: pointer;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+    filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.32));
   }
   .kk-pin svg { display: block; transform-origin: 50% 100%; transition: transform 0.16s ease; }
   .kk-pin.sel svg { transform: scale(1.16); }
@@ -633,9 +751,9 @@
     display: block;
     width: 18px; height: 18px;
     border-radius: 999px;
-    background: #2F6FEB;
+    background: var(--accent-solid);
     border: 3px solid #FFFFFF;
-    box-shadow: 0 0 0 2px rgba(47, 111, 235, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
   }
 
   .map-card {
@@ -644,10 +762,10 @@
     z-index: 460;
     padding: 12px 14px;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--paper);
     color: var(--ink);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
+    box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.45);
     animation: mapCardIn 0.16s ease-out;
   }
   .map-card[hidden] { display: none; }
@@ -662,7 +780,7 @@
     top: 5px; right: 5px;
     width: 28px; height: 28px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 7px;
     background: transparent;
     color: var(--muted);
     font-size: 13px;
@@ -684,7 +802,7 @@
     z-index: 1200;
     max-width: calc(100vw - 40px);
     padding: 10px 15px;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--ink);
     color: var(--bg);
     font-size: 12.5px;
@@ -701,17 +819,18 @@
     width: min(560px, calc(100vw - 28px));
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--paper);
     color: var(--ink);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   }
-  dialog.sheet::backdrop { background: rgba(20, 16, 13, 0.55); }
+  dialog.sheet::backdrop { background: rgba(8, 16, 27, 0.6); }
   .sheet-body { padding: 18px 18px calc(16px + env(safe-area-inset-bottom)); }
   .sheet-body h2 {
     margin: 0 0 6px;
-    font-family: var(--font-serif);
     font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
   .sheet-body p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
   .sheet-body ol { margin: 0 0 12px; padding-left: 18px; font-size: 12.5px; line-height: 1.85; color: var(--muted); }
@@ -728,7 +847,7 @@
     padding: 12px;
     max-height: 230px;
     overflow: auto;
-    border-radius: 10px;
+    border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--bg);
     font-family: var(--font-mono);
@@ -745,19 +864,27 @@
 
   <header class="site-head">
     <div class="head-row">
-      <div class="kicker">Gibong&rsquo;s Busan Archive</div>
+      <div class="kicker">Director&rsquo;s Log &middot; Busan Archive</div>
       <span class="count-pill" id="total-count" aria-live="polite">12곳</span>
     </div>
-    <h1>부산 나의 픽 지도</h1>
+    <h1>부산 맛집 아카이브</h1>
     <p class="sub">다시 찾을 부산의 맛집 <strong id="sub-count">12</strong>곳 &mdash; 핀을 눌러 지도에서 바로 확인하세요.</p>
+    <div class="head-meta" aria-hidden="true">
+      <span>Loc. Busan &middot; 35.2N 129.2E</span>
+      <span>Log 2026</span>
+    </div>
   </header>
 
   <div class="layout">
 
     <!-- 지도 -->
-    <section class="map-panel" aria-label="나의 픽 지도">
+    <section class="map-panel" aria-label="부산 맛집 지도">
+      <div class="panel-bar">
+        <span class="pb-left"><span class="pb-dot" aria-hidden="true"></span>Loc. Map &middot; Busan</span>
+        <span class="pb-meta" id="pb-meta">12 Spots</span>
+      </div>
       <div class="map-frame-wrap">
-        <div id="map" role="application" aria-label="부산 나의 픽 지도"></div>
+        <div id="map" role="application" aria-label="부산 맛집 지도"></div>
         <div class="map-tools">
           <button type="button" class="tool-btn" id="btn-locate" aria-label="내 위치 보기">
             <span class="tool-dot" aria-hidden="true"></span>내 위치
@@ -801,7 +928,7 @@
     </section>
 
     <!-- 목록 -->
-    <section class="list-panel" aria-label="나의 픽 목록">
+    <section class="list-panel" aria-label="스팟 목록">
 
       <div class="filters">
         <div class="filter-strip" id="filter-strip" role="group" aria-label="지역 필터">
@@ -821,8 +948,9 @@
       </div>
 
       <div class="list-head">
+        <span class="lh-kicker">Spot Index</span>
         <span><strong id="list-count">12곳</strong> <span id="list-caption">지도에 모두 표시 중</span></span>
-        <span class="hint">★ = 내 별점</span>
+        <span class="hint">★ 내 별점</span>
       </div>
 
       <div class="cards" id="cards"></div>
@@ -895,7 +1023,7 @@
       "lat": 35.2648241,
       "lng": 129.2211752,
       "mapsUrl": "https://maps.google.com/?cid=16565978186191919801&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-      "pickNote": "기봉 님 집 앞 단골 빵집"
+      "pickNote": "일광 해빛3로 단골 빵집"
     },
     {
       "id": "chilamsagye-gijang",
@@ -1054,9 +1182,9 @@
     }
   ];
 
-  var CAT_COLORS = { '카페': '#A96C33', '빵·디저트': '#C84B31', '밥집': '#2D6A4F' };
-  var CAT_DARK   = { '카페': '#D79A5B', '빵·디저트': '#E8704F', '밥집': '#52B788' };
-  var DEFAULT_COLOR = '#8A7E74';
+  var CAT_COLORS = { '카페': '#1D4ED8', '빵·디저트': '#0284C7', '밥집': '#0F766E' };
+  var CAT_DARK   = { '카페': '#60A5FA', '빵·디저트': '#38BDF8', '밥집': '#2DD4BF' };
+  var DEFAULT_COLOR = '#64748B';
 
   /* 카카오 JavaScript 키: 394a64bc5c9b29ccf4ca5bfb2d31abec
      (아래 <script src="...dapi.kakao.com/v2/maps/sdk.js?appkey=..."> 의 값과 같습니다.)
@@ -1108,7 +1236,7 @@
   }
   function catColor(place) {
     var map = isDark() ? CAT_DARK : CAT_COLORS;
-    return map[(place.cats && place.cats[0]) || ''] || (isDark() ? '#C2B5A6' : DEFAULT_COLOR);
+    return map[(place.cats && place.cats[0]) || ''] || (isDark() ? '#94A3B8' : DEFAULT_COLOR);
   }
   function primaryCat(place) {
     return (place.cats && place.cats[0]) || '';
@@ -1156,8 +1284,8 @@
   function pinSvg(color) {
     return '<svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true" focusable="false">'
       + '<path d="M15 1.6c-7.4 0-13.4 5.9-13.4 13.2 0 9.6 11.8 20.6 13 21.8a.55.55 0 0 0 .8 0c1.2-1.2 13-12.2 13-21.8C28.4 7.5 22.4 1.6 15 1.6z" '
-      + 'fill="' + color + '" stroke="#FFFDF9" stroke-width="2.6" stroke-linejoin="round"/>'
-      + '<circle cx="15" cy="14.4" r="4.5" fill="#FFFDF9" opacity="0.94"/></svg>';
+      + 'fill="' + color + '" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>'
+      + '<circle cx="15" cy="14.4" r="4.5" fill="#FFFFFF" opacity="0.94"/></svg>';
   }
 
   function addTiles() {
@@ -1189,7 +1317,7 @@
       try {
         createKakaoMap();
       } catch (err) {
-        if (window.console && console.info) console.info('[부산 내픽] 카카오맵을 쓰지 못해 Leaflet으로 넘어갑니다:', err && err.message);
+        if (window.console && console.info) console.info('[부산 아카이브] 카카오맵을 쓰지 못해 Leaflet으로 넘어갑니다:', err && err.message);
         state.kkMap = null;
         createLeafletMap();
       }
@@ -1415,10 +1543,10 @@
         center: pos,
         radius: acc,
         strokeWeight: 1,
-        strokeColor: '#2F6FEB',
-        strokeOpacity: 0.35,
+        strokeColor: '#1D4ED8',
+        strokeOpacity: 0.38,
         strokeStyle: 'solid',
-        fillColor: '#2F6FEB',
+        fillColor: '#1D4ED8',
         fillOpacity: 0.08
       });
       circle.setMap(map);
@@ -1453,8 +1581,8 @@
     if (state.meLayer) state.map.removeLayer(state.meLayer);
     state.meLayer = L.layerGroup([
       L.circle([lat, lng], {
-        radius: acc, color: '#2F6FEB', weight: 1, opacity: 0.35,
-        fillColor: '#2F6FEB', fillOpacity: 0.1
+        radius: acc, color: '#1D4ED8', weight: 1, opacity: 0.4,
+        fillColor: '#1D4ED8', fillOpacity: 0.1
       }),
       L.marker([lat, lng], {
         icon: L.divIcon({ className: 'me-marker', html: '<span class="me-dot"></span>', iconSize: [18, 18], iconAnchor: [9, 9] }),
@@ -1493,7 +1621,7 @@
   }
 
   function popupHtml(place) {
-    return '<div class="pp">'
+    return '<div class="pp" style="--pin:' + catColor(place) + '">'
       + '<p class="pp-kicker">' + esc(place.area) + ' · ' + esc(place.category) + '</p>'
       + '<h3 class="pp-name">' + esc(place.name) + '</h3>'
       + '<p class="pp-note">' + esc(place.pickNote) + '</p>'
@@ -1647,6 +1775,7 @@
     els.listCaption.textContent = (n === total)
       ? '지도에 모두 표시 중'
       : (n === 0 ? '조건에 맞는 픽이 없어요' : '지도·목록에 함께 표시 중');
+    if (els.pbMeta) els.pbMeta.textContent = (n === total ? String(total) : n + ' / ' + total) + ' Spots';
 
     ['카페', '빵·디저트', '밥집'].forEach(function (cat) {
       var count = filtered.filter(function (p) { return p.cats && p.cats.indexOf(cat) !== -1; }).length;
@@ -1881,7 +2010,7 @@
         return p && p.id && p.name && typeof p.lat === 'number' && typeof p.lng === 'number';
       });
     }).catch(function (err) {
-      if (window.console && console.info) console.info('[부산 내픽] places.json을 읽지 못해 내장 목록을 씁니다:', err && err.message);
+      if (window.console && console.info) console.info('[부산 아카이브] places.json을 읽지 못해 내장 목록을 씁니다:', err && err.message);
       return FALLBACK_PLACES;
     });
   }
@@ -1900,6 +2029,7 @@
       subCount: document.getElementById('sub-count'),
       listCount: document.getElementById('list-count'),
       listCaption: document.getElementById('list-caption'),
+      pbMeta: document.getElementById('pb-meta'),
       cards: document.getElementById('cards'),
       toast: document.getElementById('toast'),
       panel: document.getElementById('map-selected'),
