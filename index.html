@@ -209,7 +209,20 @@
     color: var(--color-muted);
   }
   @media (min-width: 900px) {
-    .map-panel { position: sticky; top: var(--space-md); }
+    /* 넓은 화면: 지도를 화면 높이의 70%(최대 720px)로 키우고, 고른 곳 정보가 열리면
+       패널 전체가 화면 안에 들어오도록 지도가 조금 줄어듭니다 (최소 320px) */
+    .map-panel {
+      position: sticky;
+      top: var(--space-md);
+      max-height: calc(100vh - 2 * var(--space-md));
+      max-height: calc(100dvh - 2 * var(--space-md));
+    }
+    .map-frame-wrap {
+      height: min(70vh, 720px);
+      min-height: 320px;
+      flex: 0 1 auto;
+    }
+    .map-panel > :not(.map-frame-wrap) { flex-shrink: 0; }
   }
 
   /* 휴대폰: 지도는 위에 붙어 있고 목록이 그 아래로 지나갑니다 */
@@ -377,6 +390,26 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2xs);
+  }
+  /* 지역 필터: 한 줄로 두고 옆으로 넘겨 봅니다. 오른쪽 끝이 흐려져 더 있다는 걸 알려 줍니다 */
+  #filter-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-inline: var(--space-md);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  #filter-strip::-webkit-scrollbar { display: none; }
+  #filter-strip.at-end { -webkit-mask-image: none; mask-image: none; }
+  #filter-strip .chip { flex: 0 0 auto; }
+  @media (max-width: 899px) {
+    #filter-strip {
+      margin: 0 calc(-1 * var(--space-md));
+      padding: 0 var(--space-md);
+    }
   }
   .chip {
     display: inline-flex;
@@ -736,6 +769,8 @@
   .leaflet-bar a:hover { background: var(--color-paper-2); }
 
   .pick-marker { background: none; border: 0; }
+  /* 멀리서 볼 때 가까운 핀을 묶은 원 (모양은 스크립트의 styles) */
+  .kk-cluster { font-family: var(--font-body, inherit); font-variant-numeric: tabular-nums; }
   .pick-marker svg { display: block; transform-origin: 50% 100%; transition: transform var(--dur-short) var(--ease-out); }
   .pick-marker.sel svg { transform: scale(1.18); }
   .me-marker { background: none; border: 0; }
@@ -1356,7 +1391,7 @@
   </div>
 </dialog>
 
-<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=394a64bc5c9b29ccf4ca5bfb2d31abec&amp;libraries=services&amp;autoload=false"></script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=394a64bc5c9b29ccf4ca5bfb2d31abec&amp;libraries=services,clusterer&amp;autoload=false"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
@@ -2973,6 +3008,10 @@
       try { state.kkMap.relayout(); } catch (e) {}
     }, 200));
 
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(debounce(function () { try { map.relayout(); } catch (e) {} }, 120)).observe(el); } catch (e) {}
+    }
+
     /* 폭 계산이 늦게 끝나는 경우를 위해 한 번 더 */
     setTimeout(function () { try { map.relayout(); } catch (e) {} }, 300);
 
@@ -2999,13 +3038,54 @@
     return btn;
   }
 
+  function kkClusterer() {
+    if (state.kkCluster !== undefined) return state.kkCluster;
+    state.kkCluster = null;
+    if (!kakao.maps.MarkerClusterer) return null;   /* 묶음 기능을 못 불러와도 핀은 그대로 보입니다 */
+    try {
+      state.kkCluster = new kakao.maps.MarkerClusterer({
+        map: state.kkMap,
+        averageCenter: true,
+        minLevel: CLUSTER_MIN_LEVEL,
+        minClusterSize: 2,
+        gridSize: 56,
+        disableClickZoom: false,
+        /* 묶음 원 모양 (카카오가 인라인 스타일로 입힙니다) */
+        styles: [{
+          minWidth: '34px', height: '34px', lineHeight: '30px', padding: '0 8px',
+          boxSizing: 'border-box', borderRadius: '999px', textAlign: 'center',
+          border: '2px solid var(--color-paper)', background: 'var(--color-ink)', color: 'var(--color-paper)',
+          fontSize: '13px', fontWeight: '700', boxShadow: '0 1px 4px rgba(0, 0, 0, 0.28)', cursor: 'pointer'
+        }]
+      });
+      kakao.maps.event.addListener(state.kkCluster, 'clustered', function (clusters) {
+        (clusters || []).forEach(function (c) {
+          try {
+            var node = c.getClusterMarker().getContent();
+            if (node && node.classList) {
+              node.classList.add('kk-cluster');
+              node.setAttribute('role', 'button');
+              node.setAttribute('aria-label', c.getSize() + '곳 묶음, 눌러서 확대');
+            }
+          } catch (e) {}
+        });
+      });
+    } catch (e) {
+      state.kkCluster = null;
+    }
+    return state.kkCluster;
+  }
+
   function kkRenderMarkers(fit) {
     if (!state.kkMap) return;
+    var cluster = kkClusterer();
+    if (cluster) { try { cluster.clear(); } catch (e) {} }
     Object.keys(state.kkMarkers).forEach(function (id) {
       try { state.kkMarkers[id].setMap(null); } catch (e) {}
     });
     state.kkMarkers = {};
 
+    var overlays = [];
     filteredPlaces().forEach(function (place) {
       var overlay = new kakao.maps.CustomOverlay({
         position: new kakao.maps.LatLng(place.lat, place.lng),
@@ -3015,9 +3095,14 @@
         zIndex: 3,
         clickable: true
       });
-      overlay.setMap(state.kkMap);
+      if (!cluster) overlay.setMap(state.kkMap);
+      overlays.push(overlay);
       state.kkMarkers[place.id] = overlay;
     });
+    if (cluster) {
+      try { cluster.addMarkers(overlays); }
+      catch (e) { overlays.forEach(function (o) { o.setMap(state.kkMap); }); }
+    }
 
     kkSyncSelection();
     if (fit) kkFitVisible();
@@ -3035,18 +3120,39 @@
     });
   }
 
-  function kkFitVisible() {
+  /* 핀을 고르면 이 정도까지만 확대합니다 (카카오 5단계 ≈ 축척 250m): 주변 동네가 함께 보입니다 */
+  var SELECT_LEVEL = 5;
+  /* 이 단계(≈ 1km)부터 더 멀리 보면 가까운 핀을 숫자 원으로 묶습니다 */
+  var CLUSTER_MIN_LEVEL = 7;
+
+  /* 지도에 맞출 범위. '지역 전체'일 때는 멀리 떨어진 몇 곳(위아래·좌우 각 8%)을 빼고
+     부산 시내에 맞춥니다. '전체 보기' 버튼은 opts.all 로 모든 핀을 다 넣습니다. */
+  function fitBox(list, opts) {
+    var lats = list.map(function (p) { return +p.lat; }).sort(function (a, b) { return a - b; });
+    var lngs = list.map(function (p) { return +p.lng; }).sort(function (a, b) { return a - b; });
+    var cut = 0;
+    if (!(opts && opts.all) && state.area === AREA_ALL && list.length >= 12) {
+      cut = Math.floor(list.length * 0.08);
+    }
+    return {
+      s: lats[cut], n: lats[lats.length - 1 - cut],
+      w: lngs[cut], e: lngs[lngs.length - 1 - cut]
+    };
+  }
+
+  function kkFitVisible(opts) {
     var map = state.kkMap;
     if (!map) return;
     var list = filteredPlaces();
     if (!list.length) return;
     if (list.length === 1) {
-      try { map.setLevel(4); } catch (e) {}
+      try { map.setLevel(SELECT_LEVEL); } catch (e) {}
       kkCenterOn(list[0]);
       return;
     }
-    var bounds = new kakao.maps.LatLngBounds();
-    list.forEach(function (p) { bounds.extend(new kakao.maps.LatLng(p.lat, p.lng)); });
+    var box = fitBox(list, opts);
+    var bounds = new kakao.maps.LatLngBounds(
+      new kakao.maps.LatLng(box.s, box.w), new kakao.maps.LatLng(box.n, box.e));
     try {
       map.setBounds(bounds, 44, 36, 46, 36);
     } catch (e) {
@@ -3066,7 +3172,7 @@
 
   function kkSelect(place) {
     if (!state.kkMap) return;
-    var level = 4;
+    var level = SELECT_LEVEL;
     var cur = state.kkMap.getLevel ? state.kkMap.getLevel() : 0;
     if (cur && cur < level) level = cur;   /* 이미 더 확대해 둔 상태면 그대로 */
     try {
@@ -3213,12 +3319,12 @@
     if (fit) lfFitVisible();
   }
 
-  function fitVisible() {
-    if (state.engine === 'kakao') { kkFitVisible(); return; }
-    lfFitVisible();
+  function fitVisible(opts) {
+    if (state.engine === 'kakao') { kkFitVisible(opts); return; }
+    lfFitVisible(opts);
   }
 
-  function lfFitVisible() {
+  function lfFitVisible(opts) {
     if (!state.map) return;
     var list = filteredPlaces();
     if (!list.length) return;
@@ -3226,7 +3332,8 @@
       state.map.flyTo([list[0].lat, list[0].lng], 15, { duration: 0.6 });
       return;
     }
-    var bounds = L.latLngBounds(list.map(function (p) { return [p.lat, p.lng]; }));
+    var box = fitBox(list, opts);
+    var bounds = L.latLngBounds([box.s, box.w], [box.n, box.e]);
     state.map.fitBounds(bounds, { padding: [38, 38], maxZoom: 15, animate: true, duration: 0.6 });
   }
 
@@ -3574,8 +3681,9 @@
       var a = p.area || AREA_ETC;
       counts[a] = (counts[a] || 0) + 1;
     });
+    /* 장소가 많은 구부터: 한 줄로 넘겨 보므로 자주 쓰는 구가 앞에 오게 합니다 */
     var areas = Object.keys(counts).filter(function (a) { return counts[a] > 0; })
-      .sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+      .sort(function (a, b) { return (counts[b] - counts[a]) || a.localeCompare(b, 'ko'); });
     if (state.area !== AREA_ALL && areas.indexOf(state.area) === -1) state.area = AREA_ALL;
 
     var key = areas.join('|');
@@ -3596,6 +3704,11 @@
     Array.prototype.forEach.call(strip.querySelectorAll('.chip'), function (c) {
       c.classList.toggle('active', c.getAttribute('data-area') === state.area);
     });
+    updateStripFade(strip);
+  }
+
+  function updateStripFade(strip) {
+    strip.classList.toggle('at-end', strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4);
   }
 
   function applyFilters(fit) {
@@ -3615,12 +3728,25 @@
   }
 
   function bindFilters() {
-    document.getElementById('filter-strip').addEventListener('click', function (e) {
+    var areaStrip = document.getElementById('filter-strip');
+    areaStrip.addEventListener('scroll', debounce(function () { updateStripFade(areaStrip); }, 60), { passive: true });
+    window.addEventListener('resize', debounce(function () { updateStripFade(areaStrip); }, 150));
+    /* 마우스 휠로도 옆으로 넘어가게 */
+    areaStrip.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || areaStrip.scrollWidth <= areaStrip.clientWidth) return;
+      var max = areaStrip.scrollWidth - areaStrip.clientWidth;
+      var next = Math.max(0, Math.min(max, areaStrip.scrollLeft + e.deltaY));
+      if (next === areaStrip.scrollLeft) return;
+      areaStrip.scrollLeft = next;
+      e.preventDefault();
+    }, { passive: false });
+    areaStrip.addEventListener('click', function (e) {
       var chip = e.target.closest ? e.target.closest('.chip') : null;
       if (!chip) return;
       state.area = chip.getAttribute('data-area');
       var all = document.querySelectorAll('#filter-strip .chip');
       Array.prototype.forEach.call(all, function (c) { c.classList.toggle('active', c === chip); });
+      try { chip.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (err) {}
       applyFilters(true);
     });
 
@@ -3638,7 +3764,7 @@
     document.getElementById('btn-fit').addEventListener('click', function () {
       if (!hasMap()) { toast('지도를 불러오지 못했어요.'); return; }
       if (!filteredPlaces().length) { toast('먼저 필터를 풀어 주세요.'); return; }
-      fitVisible();
+      fitVisible({ all: true });
     });
 
     document.getElementById('btn-locate').addEventListener('click', function () {
