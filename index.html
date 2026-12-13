@@ -957,20 +957,27 @@
   .avoid-wrap { overflow-wrap: anywhere; }
 
   /* ── 제보: 카카오로 가게 찾기 ─────────────── */
+  /* 낮(06:00~17:59) 기본 = 시안 2 소프트 웜 오렌지,
+     밤(18:00~05:59) = 시안 1 연한 블루(.is-night, 스크립트가 시각으로 붙임) */
   .find-box {
     margin: 0 0 var(--space-md);
     padding: var(--space-sm);
-    border: var(--rule-hair) solid var(--color-rule);
+    border: 1.5px solid #FDBA74;
     border-radius: var(--radius-row);
-    background: var(--color-paper-2);
+    background: #FFEDD5;
   }
-  .find-box .field > label { color: var(--color-ink); }
+  .find-box .field > label { color: #C2410C; }
+  .find-box .field > label span { color: #C2410C; }
   .find-box .search-results {
     margin-top: var(--space-2xs);
-    border: var(--rule-hair) solid var(--color-rule);
+    border: var(--rule-hair) solid #FED7AA;
     border-radius: var(--radius);
-    background: var(--color-paper);
+    background: #fff;
   }
+  .find-box.is-night { border-color: #93C5FD; background: #EFF6FF; }
+  .find-box.is-night .field > label { color: #1D4ED8; }
+  .find-box.is-night .field > label span { color: #0369A1; }
+  .find-box.is-night .search-results { border-color: #BFDBFE; background: #fff; }
   .find-box .form-note { margin-top: var(--space-2xs); }
   #btn-suggest-kakao {
     background: var(--color-accent);
@@ -2544,8 +2551,21 @@
     els.suggestSubmit.disabled = false;
   }
 
+  /* 「카카오로 가게 찾기」 박스의 낮·밤 색을 이 기기의 시각으로 고릅니다.
+     06:00~17:59는 낮(오렌지), 18:00~05:59는 밤(블루). */
+  function updateFindBoxTone() {
+    var box = els.suggestDialog ? els.suggestDialog.querySelector('.find-box') : null;
+    if (!box) return;
+    var h = new Date().getHours();
+    var isDay = h >= 6 && h < 18;
+    if (box.classList) box.classList.toggle('is-night', !isDay);
+    else if (isDay) box.className = String(box.className || '').replace(/\s*is-night/g, '');
+    else if (String(box.className || '').indexOf('is-night') === -1) box.className = String(box.className || '') + ' is-night';
+  }
+
   function openSuggest() {
     resetSuggestForm();
+    updateFindBoxTone();
     openDialog(els.suggestDialog);
     setTimeout(function () { try { (els.sSearch || els.sName).focus(); } catch (e) {} }, 60);
   }
@@ -3873,6 +3893,9 @@
 
     document.addEventListener('visibilitychange', maybeRefresh);
     window.addEventListener('online', function () { refreshFromDb(true); });
+
+    /* 페이지를 열어 둔 채 낮↔밤이 바뀌어도 다음에 열 때 바로 맞도록 */
+    updateFindBoxTone();
 
     registerServiceWorker();
   }
