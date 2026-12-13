@@ -3,7 +3,7 @@
    새 버전이 배포되면 다음 실행에서 바로 반영되게 합니다. */
 'use strict';
 
-var VERSION = 'busan-picks-v19';
+var VERSION = 'busan-picks-v20';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -12,9 +12,9 @@ var SHELL_FILES = [
   './index.html',
   './places.json',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png'
+  './icon-192.png?v=20',
+  './icon-512.png?v=20',
+  './apple-touch-icon.png?v=20'
 ];
 
 self.addEventListener('install', function (event) {
