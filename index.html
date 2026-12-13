@@ -956,6 +956,36 @@
   .pin-input { text-align: center; letter-spacing: 0.3em; font-size: var(--text-xl) !important; font-weight: 600; }
   .avoid-wrap { overflow-wrap: anywhere; }
 
+  /* ── 제보: 카카오로 가게 찾기 ─────────────── */
+  .find-box {
+    margin: 0 0 var(--space-md);
+    padding: var(--space-sm);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-row);
+    background: var(--color-paper-2);
+  }
+  .find-box .field > label { color: var(--color-ink); }
+  .find-box .search-results {
+    margin-top: var(--space-2xs);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-paper);
+  }
+  .find-box .form-note { margin-top: var(--space-2xs); }
+  #btn-suggest-kakao {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  #btn-suggest-kakao:hover { background: var(--color-accent-2); border-color: var(--color-accent-2); }
+  #btn-suggest-kakao:active { background: var(--color-accent-2); border-color: var(--color-accent-2); }
+  #btn-suggest-kakao[disabled] {
+    background: var(--color-paper-2);
+    border-color: var(--color-rule-2);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+
   /* ── 제보 · 승인 대기 ─────────────────────── */
   .pill-btn .pill-num { margin-left: var(--space-2xs); font-variant-numeric: tabular-nums; color: var(--color-accent); }
   .review-list { display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-2xs); }
@@ -1227,6 +1257,17 @@
   <form class="sheet-body" id="suggest-form" novalidate>
     <h2>맛집 제보</h2>
     <p>아는 부산 맛집을 알려 주세요. <strong>비밀번호는 필요 없어요.</strong> 관리자가 확인하고 승인하면 지도·목록에 올라갑니다.</p>
+    <div class="find-box">
+      <div class="field">
+        <label for="s-search">카카오로 가게 찾기 <span>(주소를 몰라도 돼요)</span></label>
+        <div class="search-row">
+          <input id="s-search" type="text" placeholder="가게 이름이나 주소 (예: 개화, 세연축산)" enterkeyhint="search" autocomplete="off">
+          <button type="button" class="btn" id="btn-suggest-kakao">검색</button>
+        </div>
+        <ul class="search-results" id="s-search-results" aria-live="polite"></ul>
+        <p class="form-note" id="s-search-note">가게 이름을 검색해 결과를 누르면 상호·주소·구·군과 종류가 자동으로 채워져요. 직접 적어도 됩니다.</p>
+      </div>
+    </div>
     <div class="form-grid">
       <div class="field">
         <label for="s-name">가게 이름 <span>(필수)</span></label>
@@ -2414,8 +2455,83 @@
     if (district && district !== AREA_ETC) setSuggestArea(district);
   }
 
+  /* ── 제보: 카카오로 가게 찾기 ─────────────────────────────────
+     주소를 기억해 치기 어렵다는 제보자 요청으로, 관리자 편집 폼과 같은 카카오
+     장소 검색을 제보 폼에도 붙였습니다. 결과를 고르면 상호·주소·구·군과
+     종류(카페/빵·디저트/밥집)를 채웁니다. 제보 RPC에는 좌표 인자가 없고, 관리자가
+     승인할 때 그 주소로 좌표를 다시 찾으므로 검색 결과의 좌표는 쓰지 않습니다. */
+  function renderSuggestResults(list) {
+    if (!els.sSearchResults) return;
+    els.sSearchResults.innerHTML = '';
+    if (!list.length) {
+      els.sSearchNote.textContent = '검색 결과가 없어요. 가게 이름과 주소를 아래에 직접 적어 주세요.';
+      return;
+    }
+    els.sSearchNote.textContent = '결과를 누르면 상호·주소·지역이 자동으로 채워져요.';
+    list.forEach(function (item) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-item';
+      var sub = item.road_address_name || item.address_name || '';
+      btn.innerHTML = '<b>' + esc(item.place_name) + '</b><span>' + esc(sub)
+        + (item.category_name ? ' · ' + esc(item.category_name) : '') + '</span>';
+      btn.addEventListener('click', function () { applySuggestSearchItem(item); });
+      li.appendChild(btn);
+      els.sSearchResults.appendChild(li);
+    });
+  }
+
+  function applySuggestSearchItem(item) {
+    var address = item.road_address_name || item.address_name || '';
+    if (item.place_name) {
+      els.sName.value = item.place_name;
+      els.sSearch.value = item.place_name;
+    }
+    if (address) els.sAddress.value = address;
+    /* 주소에서 구·군을 읽어 지역을 바로 맞춥니다. */
+    suggestAreaPicked = false;
+    applySuggestAreaFromAddress();
+    if (!askedSuggestCats().length) {
+      var guess = guessKinds(item);
+      if (guess.length) {
+        Array.prototype.forEach.call(suggestCatInputs(), function (input) {
+          input.checked = guess.indexOf(input.value) !== -1;
+        });
+      }
+    }
+    showSuggestError('');
+    els.sSearchResults.innerHTML = '';
+    els.sSearchNote.textContent = '이 가게로 채웠어요. 아래에서 주소·지역을 고칠 수 있어요.';
+  }
+
+  function runSuggestKakaoSearch() {
+    var query = String(els.sSearch.value || els.sName.value || '').trim();
+    if (!query) {
+      els.sSearchNote.textContent = '가게 이름이나 주소를 먼저 적어 주세요.';
+      try { els.sSearch.focus(); } catch (e) { /* 포커스 실패는 조용히 */ }
+      return;
+    }
+    els.btnSuggestKakao.disabled = true;
+    els.sSearchResults.innerHTML = '';
+    els.sSearchNote.textContent = '카카오에서 찾는 중…';
+    kakaoSearch(query).then(function (list) {
+      renderSuggestResults(list);
+    }).catch(function (err) {
+      els.sSearchResults.innerHTML = '';
+      els.sSearchNote.textContent = (err && err.message === 'KAKAO_SDK')
+        ? '카카오 검색을 불러오지 못했어요. 가게 이름과 주소를 직접 적어 주세요.'
+        : '카카오 검색을 쓰지 못했어요. 가게 이름과 주소를 직접 적어 주세요.';
+    }).then(function () {
+      els.btnSuggestKakao.disabled = false;
+    });
+  }
+
   function resetSuggestForm() {
     suggestAreaPicked = false;
+    if (els.sSearch) els.sSearch.value = '';
+    if (els.sSearchResults) els.sSearchResults.innerHTML = '';
+    if (els.sSearchNote) els.sSearchNote.textContent = '가게 이름을 검색해 결과를 누르면 상호·주소·구·군과 종류가 자동으로 채워져요. 직접 적어도 됩니다.';
     els.sName.value = '';
     els.sAddress.value = '';
     els.sHours.value = '';
@@ -2431,7 +2547,7 @@
   function openSuggest() {
     resetSuggestForm();
     openDialog(els.suggestDialog);
-    setTimeout(function () { try { els.sName.focus(); } catch (e) {} }, 60);
+    setTimeout(function () { try { (els.sSearch || els.sName).focus(); } catch (e) {} }, 60);
   }
 
   function submitSuggestion(e) {
@@ -3586,6 +3702,14 @@
     els.suggestDialog.addEventListener('click', function (e) { if (e.target === els.suggestDialog) closeDialog(els.suggestDialog); });
     els.sAddress.addEventListener('input', applySuggestAreaFromAddress);
     els.sArea.addEventListener('change', function () { suggestAreaPicked = true; });
+    els.btnSuggestKakao.addEventListener('click', runSuggestKakaoSearch);
+    /* 검색칸에서 Enter를 누르면 제보가 저절로 보내지지 않고 검색만 되게 합니다. */
+    els.sSearch.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runSuggestKakaoSearch();
+      }
+    });
     els.btnPending.addEventListener('click', openReview);
     els.reviewClose.addEventListener('click', function () { closeDialog(els.reviewDialog); });
     els.reviewDialog.addEventListener('click', function (e) { if (e.target === els.reviewDialog) closeDialog(els.reviewDialog); });
@@ -3703,6 +3827,10 @@
       suggestSubmit: document.getElementById('suggest-submit'),
       suggestCancel: document.getElementById('suggest-cancel'),
       sName: document.getElementById('s-name'),
+      sSearch: document.getElementById('s-search'),
+      sSearchResults: document.getElementById('s-search-results'),
+      sSearchNote: document.getElementById('s-search-note'),
+      btnSuggestKakao: document.getElementById('btn-suggest-kakao'),
       sAddress: document.getElementById('s-address'),
       sArea: document.getElementById('s-area'),
       sHours: document.getElementById('s-hours'),
