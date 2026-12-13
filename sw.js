@@ -3,7 +3,7 @@
    새 버전이 배포되면 다음 실행에서 바로 반영되게 합니다. */
 'use strict';
 
-var VERSION = 'busan-picks-v14';
+var VERSION = 'busan-picks-v15';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 
