@@ -1794,6 +1794,7 @@
   }
 
   function isInvalidPin(err) {
+    if (err && err.status === 401) return true;   /* 서버가 틀린 비밀번호를 401로 알려 줌 */
     var msg = String((err && err.message) || '');
     if (msg.indexOf('INVALID_PIN') !== -1) return true;
     var body = err && err.body;
@@ -1803,7 +1804,8 @@
 
   function errorText(err) {
     var msg = String((err && err.message) || '');
-    if (msg.indexOf('INVALID_PIN') !== -1) return '편집 비밀번호가 맞지 않아요.';
+    if (msg.indexOf('PIN_LOCKED') !== -1) return '비밀번호를 여러 번 틀려서 편집이 잠시 잠겼어요. 15분쯤 뒤에 다시 해 주세요.';
+    if ((err && err.status === 401) || msg.indexOf('INVALID_PIN') !== -1) return '편집 비밀번호가 맞지 않아요.';
     if (msg.indexOf('NOT_FOUND') !== -1) return 'DB에서 이 픽을 찾지 못했어요. 새로고침해 주세요.';
     if (!msg) return '저장하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return '네트워크 연결을 확인해 주세요.';
